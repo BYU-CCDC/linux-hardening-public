@@ -416,7 +416,7 @@ dir_create__66_v0() {
 }
 
 __VERBOSITY_5=0
-__GITHUB_URL_6="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
+__GITHUB_URL_6="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/refs/heads/main/"
 __MOD_DIR_8="/usr/lib/ccdc/modules/"
 # log(message: Text, level: Int)
 log__84_v0() {

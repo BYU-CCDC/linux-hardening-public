@@ -14,7 +14,7 @@ fi
 __MOD_DIR_3="/usr/lib/ccdc/modules/"
 __CCDC_SCRIPT_PATH_4="/usr/bin/ccdc"
 __VERBOSITY_7=0
-__GITHUB_URL_8="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
+__GITHUB_URL_8="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/refs/heads/main/"
 # log(message: Text, level: Int)
 log__0_v0() {
     local message_27="${1}"

@@ -12,7 +12,7 @@ else
     EXEC_SHELL_VERSION=("${BASH_VERSINFO[0]}" "${BASH_VERSINFO[1]}" "${BASH_VERSINFO[2]}")
 fi
 __VERBOSITY_2=0
-__GITHUB_URL_3="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
+__GITHUB_URL_3="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/refs/heads/main/"
 __MOD_DIR_5="/usr/lib/ccdc/modules/"
 # log(message: Text, level: Int)
 log__0_v0() {
