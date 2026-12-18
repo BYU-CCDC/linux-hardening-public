@@ -1,0 +1,1206 @@
+#!/usr/bin/env bash
+
+if [ -n "$ZSH_VERSION" ]; then
+    EXEC_SHELL="zsh"
+    IFS='.' read -A EXEC_SHELL_VERSION <<< "$ZSH_VERSION"
+elif [ -n "$KSH_VERSION" ]; then
+    EXEC_SHELL="ksh"
+    __exec_shell_version="${.sh.version##*/}"
+    IFS='.' read -a EXEC_SHELL_VERSION <<< "${__exec_shell_version%% *}"
+else
+    EXEC_SHELL="bash"
+    EXEC_SHELL_VERSION=("${BASH_VERSINFO[0]}" "${BASH_VERSINFO[1]}" "${BASH_VERSINFO[2]}")
+fi
+# split(text: Text, delimiter: Text)
+split__4_v0() {
+    local text_803="${1}"
+    local delimiter_804="${2}"
+    local result_805=()
+    if [ "$([ "_${EXEC_SHELL}" != "_zsh" ]; echo $?)" != 0 ]; then
+        IFS="${delimiter_804}" read -rd '' -A result_805 < <(printf %s "$text_803")
+        __status=$?
+    elif [ "$([ "_${EXEC_SHELL}" != "_ksh" ]; echo $?)" != 0 ]; then
+        if [ "$([ "_${delimiter_804}" != "_
+" ]; echo $?)" != 0 ]; then
+            while read -r -d $'\n'; do result_805+=("$REPLY"); done < <(echo "$text_803")
+            __status=$?
+        else
+            IFS="${delimiter_804}" read -rd '' -a result_805 < <(printf %s "$text_803")
+            __status=$?
+        fi
+    elif [ "$([ "_${EXEC_SHELL}" != "_bash" ]; echo $?)" != 0 ]; then
+        IFS="${delimiter_804}" read -rd '' -a result_805 < <(printf %s "$text_803")
+        __status=$?
+    fi
+    ret_split4_v0=("${result_805[@]}")
+    return 0
+}
+
+# trim(text: Text)
+trim__10_v0() {
+    local text_822="${1}"
+    local result_823=""
+    result_823="${text_822#${text_822%%[![:space:]]*}}"
+    __status=$?
+    result_823="${result_823%${result_823##*[![:space:]]}}"
+    __status=$?
+    ret_trim10_v0="${result_823}"
+    return 0
+}
+
+# starts_with(text: Text, prefix: Text)
+starts_with__22_v0() {
+    local text_799="${1}"
+    local prefix_800="${2}"
+    [[ "${text_799}" == "${prefix_800}"* ]]
+    __status=$?
+    ret_starts_with22_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# ends_with(text: Text, suffix: Text)
+ends_with__23_v0() {
+    local text_801="${1}"
+    local suffix_802="${2}"
+    [[ "${text_801}" == *"${suffix_802}" ]]
+    __status=$?
+    ret_ends_with23_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# slice(text: Text, index: Int, length: Int)
+slice__24_v0() {
+    local text_831="${1}"
+    local index_832="${2}"
+    local length_833="${3}"
+    local result_834=""
+    if [ "$(( length_833 == 0 ))" != 0 ]; then
+        local __length_1="${text_831}"
+        length_833="$(( ${#__length_1} - index_832 ))"
+    fi
+    if [ "$(( length_833 <= 0 ))" != 0 ]; then
+        ret_slice24_v0="${result_834}"
+        return 0
+    fi
+    result_834="${text_831: ${index_832}: ${length_833}}"
+    __status=$?
+    ret_slice24_v0="${result_834}"
+    return 0
+}
+
+# dir_exists(path: Text)
+dir_exists__40_v0() {
+    local path_826="${1}"
+    [ -d "${path_826}" ]
+    __status=$?
+    ret_dir_exists40_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# file_exists(path: Text)
+file_exists__41_v0() {
+    local path_815="${1}"
+    [ -f "${path_815}" ]
+    __status=$?
+    ret_file_exists41_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# file_read(path: Text)
+file_read__42_v0() {
+    local path_816="${1}"
+    local command_2
+    command_2="$(< "${path_816}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_file_read42_v0=''
+        return "${__status}"
+    fi
+    ret_file_read42_v0="${command_2}"
+    return 0
+}
+
+# file_write(path: Text, content: Text)
+file_write__43_v0() {
+    local path_851="${1}"
+    local content_852="${2}"
+    local command_3
+    command_3="$(printf '%s
+' "${content_852}" > "${path_851}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_file_write43_v0=''
+        return "${__status}"
+    fi
+    ret_file_write43_v0="${command_3}"
+    return 0
+}
+
+# dir_create(path: Text)
+dir_create__46_v0() {
+    local path_825="${1}"
+    dir_exists__40_v0 "${path_825}"
+    local ret_dir_exists40_v0__87_12="${ret_dir_exists40_v0}"
+    if [ "$(( ! ret_dir_exists40_v0__87_12 ))" != 0 ]; then
+        mkdir -p "${path_825}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_dir_create46_v0=''
+            return "${__status}"
+        fi
+    fi
+}
+
+__VERBOSITY_5=0
+__GITHUB_URL_6="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
+__MOD_DIR_8="/usr/lib/ccdc/modules/"
+# log(message: Text, level: Int)
+log__64_v0() {
+    local message_812="${1}"
+    local level_813="${2}"
+    local log_levels_814=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
+    if [ "$(( $(( __VERBOSITY_5 >= level_813 )) && $(( __VERBOSITY_5 != -1 )) ))" != 0 ]; then
+        printf '%s\n' "${log_levels_814[${level_813}]?"Index out of bounds (at src/modules/../utils/utils.ab:8:25)"}"" ""${message_812}"
+    fi
+}
+
+# error(message: Text)
+error__65_v0() {
+    local message_807="${1}"
+    echo "[ERROR]: ""${message_807}"
+}
+
+# build_url(relative_path: Text)
+build_url__68_v0() {
+    local relative_path_829="${1}"
+    local base_830="${__GITHUB_URL_6}"
+    local __length_5="${base_830}"
+    while [ "$(( ${#__length_5} > 0 ))" != 0 ]; do
+        ends_with__23_v0 "${base_830}" "/"
+        local ret_ends_with23_v0__9_16="${ret_ends_with23_v0}"
+        if [ "$(( ! ret_ends_with23_v0__9_16 ))" != 0 ]; then
+            break
+        fi
+        local __length_6="${base_830}"
+        slice__24_v0 "${base_830}" 0 "$(( ${#__length_6} - 1 ))"
+        base_830="${ret_slice24_v0}"
+    done
+    ret_build_url68_v0="${base_830}""/""${relative_path_829}"
+    return 0
+}
+
+# module_path_safe(mod_name: Text)
+module_path_safe__69_v0() {
+    local mod_name_798="${1}"
+    starts_with__22_v0 "${mod_name_798}" "/"
+    local ret_starts_with22_v0__17_26="${ret_starts_with22_v0}"
+    ends_with__23_v0 "${mod_name_798}" "/"
+    local ret_ends_with23_v0__17_56="${ret_ends_with23_v0}"
+    if [ "$(( $(( $([ "_${mod_name_798}" != "_" ]; echo $?) || ret_starts_with22_v0__17_26 )) || ret_ends_with23_v0__17_56 ))" != 0 ]; then
+        ret_module_path_safe69_v0=0
+        return 0
+    fi
+    split__4_v0 "${mod_name_798}" "/"
+    local ret_split4_v0__18_22=("${ret_split4_v0[@]}")
+    for component_806 in "${ret_split4_v0__18_22[@]}"; do
+        if [ "$(( $([ "_${component_806}" != "_." ]; echo $?) || $([ "_${component_806}" != "_.." ]; echo $?) ))" != 0 ]; then
+            ret_module_path_safe69_v0=0
+            return 0
+        fi
+    done
+    ret_module_path_safe69_v0=1
+    return 0
+}
+
+# require_module_path(mod_name: Text)
+require_module_path__70_v0() {
+    local mod_name_797="${1}"
+    module_path_safe__69_v0 "${mod_name_797}"
+    local ret_module_path_safe69_v0__25_12="${ret_module_path_safe69_v0}"
+    if [ "$(( ! ret_module_path_safe69_v0__25_12 ))" != 0 ]; then
+        error__65_v0 "MODULE: Expected a relative module name without . or .. path components"
+        ret_require_module_path70_v0=''
+        return 1
+    fi
+}
+
+# validate_module(mod_name: Text, mod_code: Text)
+validate_module__71_v0() {
+    local mod_name_820="${1}"
+    local mod_code_821="${2}"
+    require_module_path__70_v0 "${mod_name_820}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_validate_module71_v0=''
+        return "${__status}"
+    fi
+    trim__10_v0 "${mod_code_821}"
+    local ret_trim10_v0__34_8="${ret_trim10_v0}"
+    if [ "$([ "_${ret_trim10_v0__34_8}" != "_" ]; echo $?)" != 0 ]; then
+        error__65_v0 "VALIDATE_MODULE: ${mod_name_820}: empty Bash script"
+        ret_validate_module71_v0=''
+        return 1
+    fi
+    printf '%s
+' "${mod_code_821}" | bash -n
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_824="${__status}"
+        error__65_v0 "VALIDATE_MODULE: ${mod_name_820}: invalid Bash syntax (exit ${code_824})"
+        ret_validate_module71_v0=''
+        return "${code_824}"
+    fi
+    log__64_v0 "VALIDATE_MODULE: ${mod_name_820}: nonempty Bash syntax valid" 2
+}
+
+# is_downloaded(mod_name: Text)
+is_downloaded__72_v0() {
+    local mod_name_810="${1}"
+    module_path_safe__69_v0 "${mod_name_810}"
+    local ret_module_path_safe69_v0__48_12="${ret_module_path_safe69_v0}"
+    if [ "$(( ! ret_module_path_safe69_v0__48_12 ))" != 0 ]; then
+        ret_is_downloaded72_v0=0
+        return 0
+    fi
+    local mod_path_811="${__MOD_DIR_8}""${mod_name_810}"
+    log__64_v0 "IS_DOWNLOADED: Resolved mod_name = ${mod_path_811}" 2
+    log__64_v0 "IS_DOWNLOADED: Checking if ${mod_path_811} is downloaded" 1
+    file_exists__41_v0 "${__MOD_DIR_8}""${mod_name_810}"
+    local ret_file_exists41_v0__52_8="${ret_file_exists41_v0}"
+    if [ "${ret_file_exists41_v0__52_8}" != 0 ]; then
+        log__64_v0 "IS_DOWNLOADED: ${mod_path_811} is downloaded" 1
+        ret_is_downloaded72_v0=1
+        return 0
+    else
+        log__64_v0 "IS_DOWNLOADED: ${mod_path_811} not downloaded" 1
+        ret_is_downloaded72_v0=0
+        return 0
+    fi
+}
+
+# download(mod_name: Text)
+download__73_v0() {
+    local mod_name_828="${1}"
+    require_module_path__70_v0 "${mod_name_828}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_download73_v0=''
+        return "${__status}"
+    fi
+    build_url__68_v0 "modules/""${mod_name_828}"
+    local url_835="${ret_build_url68_v0}"
+    local destination_836="${__MOD_DIR_8}""${mod_name_828}"
+    log__64_v0 "DOWNLOAD: Downloading ${mod_name_828}" 0
+    log__64_v0 "DOWNLOAD: URL = ${url_835}; destination = ${destination_836}" 2
+    local mod_code_837=""
+    local download_status_838=0
+    local has_curl_839=1
+    command -v curl > /dev/null
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        has_curl_839=0
+    fi
+    if [ "${has_curl_839}" != 0 ]; then
+        local command_9
+        command_9="$(curl --fail --location --silent --show-error "${url_835}")"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_840="${__status}"
+            download_status_838="${code_840}"
+        fi
+        mod_code_837="${command_9}"
+    else
+        local has_wget_841=1
+        command -v wget > /dev/null
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            has_wget_841=0
+        fi
+        if [ "$(( ! has_wget_841 ))" != 0 ]; then
+            error__65_v0 "DOWNLOAD: ${mod_name_828}: no curl or wget; URL = ${url_835}; destination = ${destination_836}; exit 1"
+            ret_download73_v0=''
+            return 1
+        fi
+        local command_10
+        command_10="$(wget --no-verbose --output-document=- "${url_835}")"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_842="${__status}"
+            download_status_838="${code_842}"
+        fi
+        mod_code_837="${command_10}"
+    fi
+    if [ "$(( download_status_838 != 0 ))" != 0 ]; then
+        error__65_v0 "DOWNLOAD: ${mod_name_828}: failed; URL = ${url_835}; destination = ${destination_836}; exit ${download_status_838}"
+        ret_download73_v0=''
+        return "${download_status_838}"
+    fi
+    validate_module__71_v0 "${mod_name_828}" "${mod_code_837}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_843="${__status}"
+        error__65_v0 "DOWNLOAD: ${mod_name_828}: invalid response; URL = ${url_835}; destination = ${destination_836}; exit ${code_843}"
+        ret_download73_v0=''
+        return "${code_843}"
+    fi
+    log__64_v0 "DOWNLOAD: Downloaded and validated ${mod_name_828}" 1
+    ret_download73_v0="${mod_code_837}"
+    return 0
+}
+
+# write_dep(mod_name: Text, dep_code: Text)
+write_dep__74_v0() {
+    local mod_name_845="${1}"
+    local dep_code_846="${2}"
+    require_module_path__70_v0 "${mod_name_845}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_write_dep74_v0=''
+        return "${__status}"
+    fi
+    local dep_path_847="${__MOD_DIR_8}""${mod_name_845}"
+    log__64_v0 "WRITE_DEP: Resolved dep_path = ${dep_path_847}" 2
+    log__64_v0 "WRITE_DEP: Writing ${dep_path_847}" 0
+    local command_11
+    command_11="$(mktemp "${dep_path_847}.XXXXXX")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_848="${__status}"
+        error__65_v0 "WRITE_DEP: Failed to create temporary file for ${dep_path_847} (exit ${code_848})"
+        ret_write_dep74_v0=''
+        return "${code_848}"
+    fi
+    local temp_path_849="${command_11}"
+    local write_status_850=0
+    file_write__43_v0 "${temp_path_849}" "${dep_code_846}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_853="${__status}"
+        write_status_850="${code_853}"
+    fi
+    if [ "$(( write_status_850 == 0 ))" != 0 ]; then
+        test ! -d "${dep_path_847}" && chmod 644 "${temp_path_849}" && mv -f -- "${temp_path_849}" "${dep_path_847}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_854="${__status}"
+            write_status_850="${code_854}"
+        fi
+    fi
+    if [ "$(( write_status_850 != 0 ))" != 0 ]; then
+        rm -f -- "${temp_path_849}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_write_dep74_v0=''
+            return "${__status}"
+        fi
+        error__65_v0 "WRITE_DEP: Failed to save ${dep_path_847} (exit ${write_status_850}); existing cache unchanged"
+        ret_write_dep74_v0=''
+        return "${write_status_850}"
+    fi
+    log__64_v0 "WRITE_DEP: Saved ${dep_path_847}" 1
+}
+
+# make_ccdc_dir()
+make_ccdc_dir__75_v0() {
+    log__64_v0 "MAKE_CCDC_DIR: Creating ${__MOD_DIR_8}" 0
+    dir_create__46_v0 "${__MOD_DIR_8}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_827="${__status}"
+        error__65_v0 "MAKE_CCDC_DIR: Failed to create ${__MOD_DIR_8} (exit ${code_827})"
+        ret_make_ccdc_dir75_v0=''
+        return "${code_827}"
+    fi
+    log__64_v0 "MAKE_CCDC_DIR: Directory ready" 1
+}
+
+# ensure_module(mod_name: Text)
+ensure_module__76_v0() {
+    local mod_name_808="${1}"
+    local mod_path_809="${__MOD_DIR_8}""${mod_name_808}"
+    is_downloaded__72_v0 "${mod_name_808}"
+    local ret_is_downloaded72_v0__140_8="${ret_is_downloaded72_v0}"
+    if [ "${ret_is_downloaded72_v0__140_8}" != 0 ]; then
+        file_read__42_v0 "${__MOD_DIR_8}""${mod_name_808}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_817="${__status}"
+            error__65_v0 "CACHE: Cannot read ${mod_path_809} (exit ${code_817})"
+            ret_ensure_module76_v0=''
+            return "${code_817}"
+        fi
+        local cached_code_818="${ret_file_read42_v0}"
+        local valid_819=1
+        validate_module__71_v0 "${mod_name_808}" "${cached_code_818}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            valid_819=0
+        fi
+        if [ "${valid_819}" != 0 ]; then
+            log__64_v0 "CACHE: Keeping validated ${mod_name_808}" 1
+            ret_ensure_module76_v0=''
+            return 0
+        fi
+        log__64_v0 "CACHE: Replacing invalid ${mod_path_809}" 0
+    fi
+    make_ccdc_dir__75_v0 
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module76_v0=''
+        return "${__status}"
+    fi
+    download__73_v0 "${mod_name_808}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module76_v0=''
+        return "${__status}"
+    fi
+    local mod_code_844="${ret_download73_v0}"
+    write_dep__74_v0 "${mod_name_808}" "${mod_code_844}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module76_v0=''
+        return "${__status}"
+    fi
+}
+
+# import_module(module_name: Text)
+import_module__77_v0() {
+    local module_name_796="${1}"
+    require_module_path__70_v0 "${module_name_796}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_import_module77_v0=''
+        return "${__status}"
+    fi
+    ensure_module__76_v0 "${module_name_796}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_import_module77_v0=''
+        return "${__status}"
+    fi
+}
+
+# require_modules(module_names: [Text])
+require_modules__78_v0() {
+    local module_names_791=("${!1}")
+    local prepared_792=()
+    for module_name_793 in "${module_names_791[@]}"; do
+        local ready_794=0
+        for name_795 in "${prepared_792[@]}"; do
+            if [ "$([ "_${name_795}" != "_${module_name_793}" ]; echo $?)" != 0 ]; then
+                ready_794=1
+            fi
+        done
+        if [ "$(( ! ready_794 ))" != 0 ]; then
+            import_module__77_v0 "${module_name_793}"
+            __status=$?
+            if [ "${__status}" != 0 ]; then
+                ret_require_modules78_v0=''
+                return "${__status}"
+            fi
+            prepared_792+=("${module_name_793}")
+        fi
+    done
+}
+
+__LOG_ROOT_13="/var/ccdc"
+printing_module_14=""
+printing_verbose_15=0
+printing_log_to_file_16=1
+# configure_printing(module_name: Text, verbose: Bool, log_to_file: Bool)
+configure_printing__86_v0() {
+    local module_name_24="${1}"
+    local verbose_25="${2}"
+    local log_to_file_26="${3}"
+    local module_pattern_27="^[A-Za-z0-9][A-Za-z0-9_-]*\$"
+    [[ "${module_name_24}" =~ ${module_pattern_27} ]]
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        echo "[ERROR] Invalid module name for printing: ${module_name_24}"
+        ret_configure_printing86_v0=''
+        return 1
+    fi
+    printing_module_14="${module_name_24}"
+    printing_verbose_15="${verbose_25}"
+    printing_log_to_file_16="${log_to_file_26}"
+}
+
+# print(message: Text, kind: Text)
+print__87_v0() {
+    local message_66="${1}"
+    local kind_67="${2}"
+    if [ "$([ "_${printing_module_14}" != "_" ]; echo $?)" != 0 ]; then
+        echo "[ERROR] Call configure_printing before printing a module message."
+        ret_print87_v0=''
+        return 1
+    fi
+    local color_68="36"
+    if [ "$(( $([ "_${kind_67}" != "_INFO" ]; echo $?) || $([ "_${kind_67}" != "_VERBOSE" ]; echo $?) ))" != 0 ]; then
+        :
+    elif [ "$([ "_${kind_67}" != "_SUCCESS" ]; echo $?)" != 0 ]; then
+        color_68="32"
+    elif [ "$([ "_${kind_67}" != "_WARNING" ]; echo $?)" != 0 ]; then
+        color_68="33"
+    elif [ "$([ "_${kind_67}" != "_ERROR" ]; echo $?)" != 0 ]; then
+        color_68="31"
+    elif [ "$(( $([ "_${kind_67}" != "_HEADER" ]; echo $?) || $([ "_${kind_67}" != "_BANNER" ]; echo $?) ))" != 0 ]; then
+        color_68="1;34"
+    else
+        echo "[ERROR] Invalid print kind: ${kind_67}"
+        ret_print87_v0=''
+        return 1
+    fi
+    local path_69="${__LOG_ROOT_13}""/""${printing_module_14}"".log"
+    local show_70
+    show_70="$(( $([ "_${kind_67}" == "_VERBOSE" ]; echo $?) || printing_verbose_15 ))"
+    (
+        # ANSI sequences use ASCII bytes. Keep regex ranges independent of the
+        # the calling shell locale. The change stays here; message bytes are kept.
+        export LC_ALL=C
+        ccdc_print_message="${message_66}"
+        ccdc_print_ansi=$'\033''[[][0-?]*[ -/]*[@-~]'
+        while [[ "$ccdc_print_message" =~ $ccdc_print_ansi ]]; do
+            ccdc_print_message=${ccdc_print_message/"${BASH_REMATCH[0]}"/}
+        done
+        # Never carry incoming escape/control sequences into a plain logfile.
+        ccdc_print_message=${ccdc_print_message//$'\033'/}
+        ccdc_print_message=${ccdc_print_message//$'\r'/}
+        while IFS= read -r ccdc_print_line; do
+            if [ "${show_70}" = 1 ]; then
+                if [ "${kind_67}" = BANNER ]; then
+                    if [[ -t 1 && -z "${NO_COLOR+x}" ]]; then
+                        printf '\033[1;34m=== %s ===\033[0m
+' "$ccdc_print_line" || exit $?
+                    else
+                        printf '=== %s ===
+' "$ccdc_print_line" || exit $?
+                    fi
+                elif [[ -t 1 && -z "${NO_COLOR+x}" ]]; then
+                    printf '\033[%sm[%s]\033[0m %s
+' "${color_68}" "${kind_67}" "$ccdc_print_line" || exit $?
+                else
+                    printf '[%s] %s
+' "${kind_67}" "$ccdc_print_line" || exit $?
+                fi
+            fi
+        done <<< "$ccdc_print_message"
+        if [ "${printing_log_to_file_16}" != 1 ]; then exit 0; fi
+        ccdc_print_stamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ') || exit $?
+        umask 077
+        test ! -L "${__LOG_ROOT_13}" &&
+        (test ! -e "${__LOG_ROOT_13}" || test -d "${__LOG_ROOT_13}") &&
+        mkdir -p -- "${__LOG_ROOT_13}" && chmod 700 "${__LOG_ROOT_13}" &&
+        test ! -L "${path_69}" && (test ! -e "${path_69}" || test -f "${path_69}") &&
+        touch "${path_69}" && chmod 600 "${path_69}" || exit 1
+        while IFS= read -r ccdc_print_line; do
+            if [ "${kind_67}" = BANNER ]; then
+                printf '%s === %s ===
+' "$ccdc_print_stamp" "$ccdc_print_line" >> "${path_69}" || exit $?
+            else
+                printf '%s [%s] %s
+' "$ccdc_print_stamp" "${kind_67}" "$ccdc_print_line" >> "${path_69}" || exit $?
+            fi
+        done <<< "$ccdc_print_message"
+    )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_71="${__status}"
+        echo "[ERROR] Cannot print or append module log: ${path_69}"
+        ret_print87_v0=''
+        return "${code_71}"
+    fi
+}
+
+# print_info(message: Text)
+print_info__88_v0() {
+    local message_894="${1}"
+    print__87_v0 "${message_894}" "INFO"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_info88_v0=''
+        return "${__status}"
+    fi
+}
+
+# print_success(message: Text)
+print_success__89_v0() {
+    local message_979="${1}"
+    print__87_v0 "${message_979}" "SUCCESS"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_success89_v0=''
+        return "${__status}"
+    fi
+}
+
+# print_warning(message: Text)
+print_warning__90_v0() {
+    local message_966="${1}"
+    print__87_v0 "${message_966}" "WARNING"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_warning90_v0=''
+        return "${__status}"
+    fi
+}
+
+# print_error(message: Text)
+print_error__91_v0() {
+    local message_65="${1}"
+    print__87_v0 "${message_65}" "ERROR"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_error91_v0=''
+        return "${__status}"
+    fi
+}
+
+__BACKUP_ROOT_17="/var/ccdc/backups"
+# require_tar()
+require_tar__97_v0() {
+    command -v tar > /dev/null 2>&1
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__65_v0 "The tar command is required to create or restore backups. Install it before continuing."
+        ret_require_tar97_v0=''
+        return 1
+    fi
+}
+
+# validate_backup_archive(archive: Text)
+validate_backup_archive__105_v0() {
+    local archive_963="${1}"
+    local command_18
+    command_18="$(tar -tf "${archive_963}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__65_v0 "Cannot read backup archive: ${archive_963}"
+        ret_validate_backup_archive105_v0=''
+        return 1
+    fi
+    local listing_964="${command_18}"
+    printf '%s
+' "${listing_964}" | (
+        while IFS= read -r member; do
+            while [[ "$member" == ./* ]]; do member=${member#./}; done
+            case "$member" in
+                ''|.) continue ;;
+                /*|..|../*|*/../*|*/..|*//*) exit 1 ;;
+            esac
+            [[ ! "$member" =~ [[:cntrl:]] ]] || exit 1
+        done
+    )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__65_v0 "Unsafe relative paths in backup archive: ${archive_963}"
+        ret_validate_backup_archive105_v0=''
+        return 1
+    fi
+}
+
+# pack_backup_archive(path: Text, archive: Text)
+pack_backup_archive__110_v0() {
+    local path_961="${1}"
+    local archive_962="${2}"
+    require_tar__97_v0 
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_pack_backup_archive110_v0=''
+        return "${__status}"
+    fi
+    tar -cf "${archive_962}" -C "${path_961}" .
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__65_v0 "Could not create backup archive: ${archive_962}"
+        ret_pack_backup_archive110_v0=''
+        return 1
+    fi
+    validate_backup_archive__105_v0 "${archive_962}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_pack_backup_archive110_v0=''
+        return "${__status}"
+    fi
+}
+
+# error(message: Text)
+error__120_v0() {
+    local message_64="${1}"
+    print_error__91_v0 "${message_64}"
+    __status=$?
+}
+
+# cleanup_snapshot_stage(stage: Text)
+cleanup_snapshot_stage__121_v0() {
+    local stage_965="${1}"
+    rm -rf --one-file-system -- "${stage_965}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        print_warning__90_v0 "Could not remove snapshot staging: ${stage_965}"
+        __status=$?
+    fi
+}
+
+# validate_snapshot_name(name: Text)
+validate_snapshot_name__122_v0() {
+    local name_63="${1}"
+    ( LC_ALL=C; [[ "${name_63}" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Invalid snapshot name. Start with an ASCII letter or digit and use only ASCII letters, digits, dots, underscores or hyphens."
+        ret_validate_snapshot_name122_v0=''
+        return 1
+    fi
+}
+
+# normalize_snapshot_target(input: Text, capture: Bool)
+normalize_snapshot_target__123_v0() {
+    local input_858="${1}"
+    local capture_859="${2}"
+    local command_19
+    command_19="$(:; (
+        [[ -n "${input_858}" && ! "${input_858}" =~ [[:cntrl:]] ]] || exit 1
+        rest="${input_858}"
+        if [[ "$rest" != /* ]]; then
+            cwd=$(pwd -P) || exit 1
+            [[ ! "$cwd" =~ [[:cntrl:]] ]] || exit 1
+            rest="$cwd/$rest"
+        fi
+        path=''
+        while [[ -n "$rest" ]]; do
+            more=0
+            [[ "$rest" != */* ]] || more=1
+            part="${rest%%/*}"
+            if [[ "$rest" == */* ]]; then rest="${rest#*/}"; else rest=''; fi
+            if [[ "$part" == .. ]]; then
+                path="${path%/*}"
+            elif [[ -n "$part" && "$part" != . ]]; then
+                path="$path/$part"
+                [[ ! -L "$path" ]] || exit 1
+            fi
+            if [[ -n "$rest" && -e "$path" && ! -d "$path" ]]; then exit 1; fi
+            if [[ "${capture_859}" == 1 && "$more" == 1 && ! -d "${path:-/}" ]]; then exit 1; fi
+        done
+        [[ -n "$path" ]] || exit 1
+        store=$(realpath -m -- "${__BACKUP_ROOT_17}") || exit 1
+        for location in "${__BACKUP_ROOT_17}" "$store"; do
+            [[ "$path/" != "$location/"* && "$location/" != "$path/"* ]] || exit 1
+        done
+        [[ ! -e "$path" || -f "$path" || -d "$path" ]] || exit 1
+        printf '%s
+' "$path"
+    ))"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Invalid backup target: ${input_858}. Use a file or directory outside the backup store, without symlink components."
+        ret_normalize_snapshot_target123_v0=''
+        return 1
+    fi
+    local target_860="${command_19}"
+    ret_normalize_snapshot_target123_v0="${target_860}"
+    return 0
+}
+
+# target_digest(target: Text)
+target_digest__124_v0() {
+    local target_886="${1}"
+    local command_20
+    command_20="$(set -o pipefail; printf '%s' "${target_886}" | sha256sum)"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Could not identify backup target: ${target_886}"
+        ret_target_digest124_v0=''
+        return 1
+    fi
+    local digest_887="${command_20}"
+    local command_21
+    command_21="$(value="${digest_887}"; printf '%s
+' "${value%% *}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_target_digest124_v0=''
+        return "${__status}"
+    fi
+    local hash_888="${command_21}"
+    ret_target_digest124_v0="${hash_888}"
+    return 0
+}
+
+# snapshot_ids(history: Text, target: Text)
+snapshot_ids__125_v0() {
+    local history_890="${1}"
+    local target_891="${2}"
+    local command_22
+    command_22="$(:; (
+        set -o pipefail
+        [[ ! -L "${__BACKUP_ROOT_17}" && ! -L "${__BACKUP_ROOT_17}/.snapshots" && ! -L "${history_890}" ]] || exit 1
+        [[ -e "${history_890}" ]] || exit 0
+        [[ -d "${history_890}" && -r "${history_890}" && -x "${history_890}" ]] || exit 1
+        for record in "${history_890}"/[1-9]*; do
+            id="${record##*/}"
+            [[ "$id" =~ ^[1-9][0-9]*$ ]] || continue
+            [[ -d "$record" && ! -L "$record" &&
+                -f "$record/path" && ! -L "$record/path" &&
+                -f "$record/archive.tar" && ! -L "$record/archive.tar" &&
+                -f "$record/created" && ! -L "$record/created" ]] || exit 1
+            printf '%s
+' "${target_891}" | cmp -s - "$record/path" || exit 1
+            [[ ! -L "$record/name" && ( ! -e "$record/name" || ( -f "$record/name" && -r "$record/name" ) ) ]] || exit 1
+            printf '%s
+' "$id"
+        done | sort -nr
+    ))"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Could not read verified snapshot history for ${target_891}."
+        ret_snapshot_ids125_v0=''
+        return 1
+    fi
+    local ids_892="${command_22}"
+    ret_snapshot_ids125_v0="${ids_892}"
+    return 0
+}
+
+# snapshot_history(target: Text)
+snapshot_history__126_v0() {
+    local target_885="${1}"
+    target_digest__124_v0 "${target_885}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_snapshot_history126_v0=''
+        return "${__status}"
+    fi
+    local ret_target_digest124_v0__99_43="${ret_target_digest124_v0}"
+    ret_snapshot_history126_v0="${__BACKUP_ROOT_17}""/.snapshots/""${ret_target_digest124_v0__99_43}"
+    return 0
+}
+
+# named_snapshot_id(history: Text, ids: Text, name: Text)
+named_snapshot_id__127_v0() {
+    local history_972="${1}"
+    local ids_973="${2}"
+    local name_974="${3}"
+    local command_23
+    command_23="$(:; (
+        while IFS= read -r id; do
+            file="${history_972}/$id/name"
+            [[ -n "$id" && -f "$file" ]] || continue
+            if printf '%s
+' "${name_974}" | cmp -s - "$file"; then
+                printf '%s
+' "$id"
+                break
+            else
+                [[ $? == 1 ]] || exit 1
+            fi
+        done <<< "${ids_973}"
+    ))"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_named_snapshot_id127_v0=''
+        return "${__status}"
+    fi
+    local selected_975="${command_23}"
+    ret_named_snapshot_id127_v0="${selected_975}"
+    return 0
+}
+
+# list_snapshots(target: Text)
+list_snapshots__128_v0() {
+    local target_884="${1}"
+    snapshot_history__126_v0 "${target_884}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_list_snapshots128_v0=''
+        return "${__status}"
+    fi
+    local history_889="${ret_snapshot_history126_v0}"
+    snapshot_ids__125_v0 "${history_889}" "${target_884}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_list_snapshots128_v0=''
+        return "${__status}"
+    fi
+    local ids_893="${ret_snapshot_ids125_v0}"
+    if [ "$([ "_${ids_893}" != "_" ]; echo $?)" != 0 ]; then
+        print_info__88_v0 "No snapshots exist for ${target_884}."
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_list_snapshots128_v0=''
+            return "${__status}"
+        fi
+        ret_list_snapshots128_v0=''
+        return 0
+    fi
+    (
+        latest='  (latest)'
+        while IFS= read -r id; do
+            IFS= read -r epoch < "${history_889}/$id/created" || exit 1
+            [[ "$epoch" =~ ^[0-9]+$ ]] || exit 1
+            stamp=$(date -d "@$epoch" +%H:%M:%S) || exit 1
+            label=''
+            file="${history_889}/$id/name"
+            if [[ -f "$file" ]]; then
+                IFS= read -r name < "$file" || exit 1
+                label="  $name"
+            fi
+            printf '%s  %s%s%s
+' "$id" "$stamp" "$label" "$latest"
+            latest=''
+        done <<< "${ids_893}"
+    )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Could not list snapshots for ${target_884}."
+        ret_list_snapshots128_v0=''
+        return 1
+    fi
+}
+
+# stage_snapshot(stage: Text, target: Text)
+stage_snapshot__129_v0() {
+    local stage_959="${1}"
+    local target_960="${2}"
+    ( umask 077
+        entry="${stage_959}/payload/entries/target"
+        mkdir -p -- "$entry" &&
+        printf '%s
+' "${target_960}" > "${stage_959}/path" &&
+        cp -- "${stage_959}/path" "$entry/path" &&
+        printf 'present
+' > "$entry/state" &&
+        cp -a -- "${target_960}" "$entry/data" &&
+        [[ ! -L "$entry/data" && ( -f "$entry/data" || -d "$entry/data" ) ]]
+    )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_stage_snapshot129_v0=''
+        return 1
+    fi
+    pack_backup_archive__110_v0 "${stage_959}""/payload" "${stage_959}""/archive.tar"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_stage_snapshot129_v0=''
+        return "${__status}"
+    fi
+    rm -rf -- "${stage_959}/payload" && date +%s > "${stage_959}/created"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_stage_snapshot129_v0=''
+        return "${__status}"
+    fi
+}
+
+# publish_snapshot(history: Text, stage: Text, target: Text, name: Text)
+publish_snapshot__130_v0() {
+    local history_967="${1}"
+    local stage_968="${2}"
+    local target_969="${3}"
+    local name_970="${4}"
+    snapshot_ids__125_v0 "${history_967}" "${target_969}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_publish_snapshot130_v0=''
+        return "${__status}"
+    fi
+    local ids_971="${ret_snapshot_ids125_v0}"
+    if [ "$([ "_${name_970}" == "_" ]; echo $?)" != 0 ]; then
+        named_snapshot_id__127_v0 "${history_967}" "${ids_971}" "${name_970}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_publish_snapshot130_v0=''
+            return "${__status}"
+        fi
+        local existing_976="${ret_named_snapshot_id127_v0}"
+        if [ "$([ "_${existing_976}" == "_" ]; echo $?)" != 0 ]; then
+            printf 'Duplicate snapshot name: %s
+' "${name_970}" >&2
+            __status=$?
+            if [ "${__status}" != 0 ]; then
+                ret_publish_snapshot130_v0=''
+                return "${__status}"
+            fi
+            ret_publish_snapshot130_v0=''
+            return 1
+        fi
+        ( umask 077; printf '%s
+' "${name_970}" > "${stage_968}/name" )
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_publish_snapshot130_v0=''
+            return "${__status}"
+        fi
+    fi
+    local command_24
+    command_24="$(:; (
+        IFS= read -r latest <<< "${ids_971}"
+        latest="${latest:-0}"
+        next=$((latest + 1))
+        (( next > latest )) || exit 1
+        mv -T -- "${stage_968}" "${history_967}/$next" || exit 1
+        printf '%s
+' "$next"
+    ))"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_publish_snapshot130_v0=''
+        return "${__status}"
+    fi
+    local id_977="${command_24}"
+    ret_publish_snapshot130_v0="${id_977}"
+    return 0
+}
+
+# capture_snapshot(target: Text, name: Text)
+capture_snapshot__131_v0() {
+    local target_955="${1}"
+    local name_956="${2}"
+    snapshot_history__126_v0 "${target_955}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_capture_snapshot131_v0=''
+        return "${__status}"
+    fi
+    local history_957="${ret_snapshot_history126_v0}"
+    [[ ! -L "${target_955}" && ( -f "${target_955}" || -d "${target_955}" ) ]]
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Backup target does not exist or is not a regular file or directory: ${target_955}"
+        ret_capture_snapshot131_v0=''
+        return 1
+    fi
+    local command_25
+    command_25="$(:; ( umask 077
+        [[ ! -L "${__BACKUP_ROOT_17}" && ! -L "${__BACKUP_ROOT_17}/.snapshots" && ! -L "${history_957}" ]] &&
+        mkdir -p -- "${history_957}" && mktemp -d -- "${history_957}/.pending.XXXXXXXX"
+    ))"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        error__120_v0 "Could not create private snapshot staging for ${target_955}."
+        ret_capture_snapshot131_v0=''
+        return 1
+    fi
+    local stage_958="${command_25}"
+    stage_snapshot__129_v0 "${stage_958}" "${target_955}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        cleanup_snapshot_stage__121_v0 "${stage_958}"
+        error__120_v0 "Could not capture ${target_955}; previous snapshots are unchanged."
+        ret_capture_snapshot131_v0=''
+        return 1
+    fi
+    exec 9< "${history_957}" && flock -x 9
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        cleanup_snapshot_stage__121_v0 "${stage_958}"
+        error__120_v0 "Could not lock snapshot history for ${target_955}."
+        ret_capture_snapshot131_v0=''
+        return 1
+    fi
+    publish_snapshot__130_v0 "${history_957}" "${stage_958}" "${target_955}" "${name_956}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        cleanup_snapshot_stage__121_v0 "${stage_958}"
+        error__120_v0 "Could not publish snapshot for ${target_955}."
+        ret_capture_snapshot131_v0=''
+        return 1
+    fi
+    local id_978="${ret_publish_snapshot130_v0}"
+    exec 9<&-
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_capture_snapshot131_v0=''
+        return "${__status}"
+    fi
+    print_success__89_v0 "Snapshot ${id_978}: ${target_955}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_capture_snapshot131_v0=''
+        return "${__status}"
+    fi
+}
+
+__MODULE_NAME_0="backup"
+__MODULE_REQUIRE_1=()
+# usage()
+usage__140_v0() {
+    echo "Usage: ccdc backup [--] PATH [NAME]"
+    echo "       ccdc backup --list [--] PATH"
+    echo "Names are case-sensitive and unique per target: use an ASCII letter or digit first, then letters, digits, dots, underscores or hyphens."
+}
+
+typeset -r args_19=("$0" "$@")
+configure_printing__86_v0 "${__MODULE_NAME_0}" 0 0
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+index_28=1
+listing_29=0
+__length_28=("${args_19[@]}")
+if [ "$(( $(( ${#__length_28[@]} == 2 )) && $(( $([ "_${args_19[1]?"Index out of bounds (at src/modules/backup.ab:18:33)"}" != "_--help" ]; echo $?) || $([ "_${args_19[1]?"Index out of bounds (at src/modules/backup.ab:18:56)"}" != "_-h" ]; echo $?) )) ))" != 0 ]; then
+    usage__140_v0 
+    exit 0
+fi
+__length_29=("${args_19[@]}")
+if [ "$(( $(( ${#__length_29[@]} > index_28 )) && $([ "_${args_19[${index_28}]?"Index out of bounds (at src/modules/backup.ab:22:35)"}" != "_--list" ]; echo $?) ))" != 0 ]; then
+    listing_29=1
+    index_28="$(( index_28 + 1 ))"
+fi
+literal_30=0
+__length_30=("${args_19[@]}")
+if [ "$(( $(( ${#__length_30[@]} > index_28 )) && $([ "_${args_19[${index_28}]?"Index out of bounds (at src/modules/backup.ab:27:35)"}" != "_--" ]; echo $?) ))" != 0 ]; then
+    literal_30=1
+    index_28="$(( index_28 + 1 ))"
+fi
+__length_31=("${args_19[@]}")
+__length_32=("${args_19[@]}")
+__length_33=("${args_19[@]}")
+if [ "$(( $(( $(( ${#__length_31[@]} <= index_28 )) || $(( ${#__length_32[@]} > $(( index_28 + 2 )) )) )) || $(( listing_29 && $(( ${#__length_33[@]} != $(( index_28 + 1 )) )) )) ))" != 0 ]; then
+    usage__140_v0 
+    exit 1
+fi
+input_31="${args_19[${index_28}]?"Index out of bounds (at src/modules/backup.ab:35:24)"}"
+if [ "$(( ! literal_30 ))" != 0 ]; then
+    [[ "${input_31}" != -* ]]
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        usage__140_v0 
+        exit 1
+    fi
+fi
+name_32=""
+__length_34=("${args_19[@]}")
+if [ "$(( ${#__length_34[@]} == $(( index_28 + 2 )) ))" != 0 ]; then
+    name_32="${args_19[$(( index_28 + 1 ))]?"Index out of bounds (at src/modules/backup.ab:41:21)"}"
+    validate_snapshot_name__122_v0 "${name_32}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+fi
+require_modules__78_v0 __MODULE_REQUIRE_1[@]
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+normalize_snapshot_target__123_v0 "${input_31}" "$(( ! listing_29 ))"
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+target_861="${ret_normalize_snapshot_target123_v0}"
+if [ "${listing_29}" != 0 ]; then
+    list_snapshots__128_v0 "${target_861}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+else
+    capture_snapshot__131_v0 "${target_861}" "${name_32}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+fi
