@@ -11,31 +11,31 @@ else
     EXEC_SHELL="bash"
     EXEC_SHELL_VERSION=("${BASH_VERSINFO[0]}" "${BASH_VERSINFO[1]}" "${BASH_VERSINFO[2]}")
 fi
-__VERBOSITY_0=0
-__GITHUB_URL_1="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/refs/heads/main/"
 __MOD_DIR_3="/usr/lib/ccdc/modules/"
 __CCDC_SCRIPT_PATH_4="/usr/bin/ccdc"
+__VERBOSITY_7=0
+__GITHUB_URL_8="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
 # log(message: Text, level: Int)
 log__0_v0() {
-    local message_22="${1}"
-    local level_23="${2}"
-    local log_levels_24=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
-    if [ "$(( $(( __VERBOSITY_0 >= level_23 )) && $(( __VERBOSITY_0 != -1 )) ))" != 0 ]; then
-        printf '%s\n' "${log_levels_24[${level_23}]?"Index out of bounds (at src/utils/utils.ab:8:25)"}"" ""${message_22}"
+    local message_27="${1}"
+    local level_28="${2}"
+    local log_levels_29=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
+    if [ "$(( $(( __VERBOSITY_7 >= level_28 )) && $(( __VERBOSITY_7 != -1 )) ))" != 0 ]; then
+        printf '%s\n' "${log_levels_29[${level_28}]?"Index out of bounds (at src/utils/utils.ab:8:25)"}"" ""${message_27}"
     fi
 }
 
 # error(message: Text)
 error__1_v0() {
-    local message_15="${1}"
-    echo "[ERROR]: ""${message_15}"
+    local message_20="${1}"
+    echo "[ERROR]: ""${message_20}"
 }
 
 # ends_with(text: Text, suffix: Text)
 ends_with__27_v0() {
-    local text_52="${1}"
-    local suffix_53="${2}"
-    [[ "${text_52}" == *"${suffix_53}" ]]
+    local text_57="${1}"
+    local suffix_58="${2}"
+    [[ "${text_57}" == *"${suffix_58}" ]]
     __status=$?
     ret_ends_with27_v0="$(( __status == 0 ))"
     return 0
@@ -43,28 +43,28 @@ ends_with__27_v0() {
 
 # slice(text: Text, index: Int, length: Int)
 slice__28_v0() {
-    local text_54="${1}"
-    local index_55="${2}"
-    local length_56="${3}"
-    local result_57=""
-    if [ "$(( length_56 == 0 ))" != 0 ]; then
-        local __length_1="${text_54}"
-        length_56="$(( ${#__length_1} - index_55 ))"
+    local text_59="${1}"
+    local index_60="${2}"
+    local length_61="${3}"
+    local result_62=""
+    if [ "$(( length_61 == 0 ))" != 0 ]; then
+        local __length_1="${text_59}"
+        length_61="$(( ${#__length_1} - index_60 ))"
     fi
-    if [ "$(( length_56 <= 0 ))" != 0 ]; then
-        ret_slice28_v0="${result_57}"
+    if [ "$(( length_61 <= 0 ))" != 0 ]; then
+        ret_slice28_v0="${result_62}"
         return 0
     fi
-    result_57="${text_54: ${index_55}: ${length_56}}"
+    result_62="${text_59: ${index_60}: ${length_61}}"
     __status=$?
-    ret_slice28_v0="${result_57}"
+    ret_slice28_v0="${result_62}"
     return 0
 }
 
 # dir_exists(path: Text)
 dir_exists__42_v0() {
-    local path_32="${1}"
-    [ -d "${path_32}" ]
+    local path_37="${1}"
+    [ -d "${path_37}" ]
     __status=$?
     ret_dir_exists42_v0="$(( __status == 0 ))"
     return 0
@@ -72,11 +72,11 @@ dir_exists__42_v0() {
 
 # dir_create(path: Text)
 dir_create__48_v0() {
-    local path_31="${1}"
-    dir_exists__42_v0 "${path_31}"
+    local path_36="${1}"
+    dir_exists__42_v0 "${path_36}"
     local ret_dir_exists42_v0__87_12="${ret_dir_exists42_v0}"
     if [ "$(( ! ret_dir_exists42_v0__87_12 ))" != 0 ]; then
-        mkdir -p "${path_31}"
+        mkdir -p "${path_36}"
         __status=$?
         if [ "${__status}" != 0 ]; then
             ret_dir_create48_v0=''
@@ -86,33 +86,33 @@ dir_create__48_v0() {
 }
 
 # build_url(relative_path: Text)
-build_url__69_v0() {
-    local relative_path_50="${1}"
-    local base_51="${__GITHUB_URL_1}"
-    local __length_2="${base_51}"
+build_url__68_v0() {
+    local relative_path_55="${1}"
+    local base_56="${__GITHUB_URL_8}"
+    local __length_2="${base_56}"
     while [ "$(( ${#__length_2} > 0 ))" != 0 ]; do
-        ends_with__27_v0 "${base_51}" "/"
+        ends_with__27_v0 "${base_56}" "/"
         local ret_ends_with27_v0__9_16="${ret_ends_with27_v0}"
         if [ "$(( ! ret_ends_with27_v0__9_16 ))" != 0 ]; then
             break
         fi
-        local __length_3="${base_51}"
-        slice__28_v0 "${base_51}" 0 "$(( ${#__length_3} - 1 ))"
-        base_51="${ret_slice28_v0}"
+        local __length_3="${base_56}"
+        slice__28_v0 "${base_56}" 0 "$(( ${#__length_3} - 1 ))"
+        base_56="${ret_slice28_v0}"
     done
-    ret_build_url69_v0="${base_51}""/""${relative_path_50}"
+    ret_build_url68_v0="${base_56}""/""${relative_path_55}"
     return 0
 }
 
 command_5="$(id -u)"
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_13="${__status}"
-    error__1_v0 "INSTALL: Could not determine effective user ID (exit ${code_13})"
-    exit "${code_13}"
+code_18="${__status}"
+    error__1_v0 "INSTALL: Could not determine effective user ID (exit ${code_18})"
+    exit "${code_18}"
 fi
-user_id_16="${command_5}"
-if [ "$([ "_${user_id_16}" == "_0" ]; echo $?)" != 0 ]; then
+user_id_21="${command_5}"
+if [ "$([ "_${user_id_21}" == "_0" ]; echo $?)" != 0 ]; then
     command -v sudo > /dev/null
     __status=$?
     if [ "${__status}" != 0 ]; then
@@ -122,35 +122,35 @@ if [ "$([ "_${user_id_16}" == "_0" ]; echo $?)" != 0 ]; then
     sudo -v
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_17="${__status}"
-        error__1_v0 "INSTALL: Could not obtain sudo access (exit ${code_17})"
-        exit "${code_17}"
+    code_22="${__status}"
+        error__1_v0 "INSTALL: Could not obtain sudo access (exit ${code_22})"
+        exit "${code_22}"
     fi
     exec sudo -- bash "$0" "$@"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_18="${__status}"
-        error__1_v0 "INSTALL: Could not restart with sudo (exit ${code_18})"
-        exit "${code_18}"
+    code_23="${__status}"
+        error__1_v0 "INSTALL: Could not restart with sudo (exit ${code_23})"
+        exit "${code_23}"
     fi
 fi
 log__0_v0 "INSTALL: Starting installation" 0
-log__0_v0 "INSTALL: Effective user ID = ${user_id_16}" 2
+log__0_v0 "INSTALL: Effective user ID = ${user_id_21}" 2
 log__0_v0 "INSTALL: Checking download tools" 1
-has_curl_25=1
+has_curl_30=1
 command -v curl > /dev/null
 __status=$?
 if [ "${__status}" != 0 ]; then
-    has_curl_25=0
+    has_curl_30=0
 fi
-has_wget_26=1
+has_wget_31=1
 command -v wget > /dev/null
 __status=$?
 if [ "${__status}" != 0 ]; then
-    has_wget_26=0
+    has_wget_31=0
 fi
-log__0_v0 "INSTALL: curl available = ${has_curl_25}; wget available = ${has_wget_26}" 2
-if [ "$(( $(( ! has_curl_25 )) && $(( ! has_wget_26 )) ))" != 0 ]; then
+log__0_v0 "INSTALL: curl available = ${has_curl_30}; wget available = ${has_wget_31}" 2
+if [ "$(( $(( ! has_curl_30 )) && $(( ! has_wget_31 )) ))" != 0 ]; then
     error__1_v0 "Install curl or wget before running this installer"
     exit 1
 fi
@@ -159,90 +159,90 @@ __status=$?
 if [ "${__status}" != 0 ]; then
     exit "${__status}"
 fi
-script_dir_27="${command_6}"
+script_dir_32="${command_6}"
 log__0_v0 "INSTALL: Loader destination = ${__CCDC_SCRIPT_PATH_4}" 2
-dir_create__48_v0 "${script_dir_27}"
+dir_create__48_v0 "${script_dir_32}"
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_33="${__status}"
-    error__1_v0 "INSTALL: Failed to create ${script_dir_27} (exit ${code_33})"
-    exit "${code_33}"
+code_38="${__status}"
+    error__1_v0 "INSTALL: Failed to create ${script_dir_32} (exit ${code_38})"
+    exit "${code_38}"
 fi
-command_7="$(mktemp "${script_dir_27}/.ccdc.XXXXXX")"
+command_7="$(mktemp "${script_dir_32}/.ccdc.XXXXXX")"
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_34="${__status}"
-    error__1_v0 "INSTALL: Failed to create a temporary download in ${script_dir_27} (exit ${code_34})"
-    exit "${code_34}"
+code_39="${__status}"
+    error__1_v0 "INSTALL: Failed to create a temporary download in ${script_dir_32} (exit ${code_39})"
+    exit "${code_39}"
 fi
-temp_path_35="${command_7}"
-log__0_v0 "INSTALL: Temporary download = ${temp_path_35}" 2
-build_url__69_v0 "ccdc"
-url_58="${ret_build_url69_v0}"
-log__0_v0 "INSTALL: Downloading ${url_58}" 0
-download_status_59=0
-if [ "${has_curl_25}" != 0 ]; then
+temp_path_40="${command_7}"
+log__0_v0 "INSTALL: Temporary download = ${temp_path_40}" 2
+build_url__68_v0 "ccdc"
+url_63="${ret_build_url68_v0}"
+log__0_v0 "INSTALL: Downloading ${url_63}" 0
+download_status_64=0
+if [ "${has_curl_30}" != 0 ]; then
     log__0_v0 "INSTALL: Using curl" 1
-    curl --fail --silent --show-error --location --output "${temp_path_35}" "${url_58}"
+    curl --fail --silent --show-error --location --output "${temp_path_40}" "${url_63}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_60="${__status}"
-        download_status_59="${code_60}"
+    code_65="${__status}"
+        download_status_64="${code_65}"
     fi
 else
     log__0_v0 "INSTALL: Using wget" 1
-    wget --quiet --output-document="${temp_path_35}" "${url_58}"
+    wget --quiet --output-document="${temp_path_40}" "${url_63}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_61="${__status}"
-        download_status_59="${code_61}"
+    code_66="${__status}"
+        download_status_64="${code_66}"
     fi
 fi
-if [ "$(( download_status_59 != 0 ))" != 0 ]; then
-    rm -f -- "${temp_path_35}"
+if [ "$(( download_status_64 != 0 ))" != 0 ]; then
+    rm -f -- "${temp_path_40}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         exit "${__status}"
     fi
-    error__1_v0 "INSTALL: Failed to download ${url_58} (exit ${download_status_59}); the existing loader was not replaced"
-    exit "${download_status_59}"
+    error__1_v0 "INSTALL: Failed to download ${url_63} (exit ${download_status_64}); the existing loader was not replaced"
+    exit "${download_status_64}"
 fi
 log__0_v0 "INSTALL: Validating Bash and preparing directories" 1
 log__0_v0 "INSTALL: Module directory = ${__MOD_DIR_3}; directory mode = 755; loader mode = 755" 2
-preparation_status_62=0
+preparation_status_67=0
 command_8="$(dirname -- "${__MOD_DIR_3}")"
 __status=$?
 if [ "${__status}" != 0 ]; then
     exit "${__status}"
 fi
-ccdc_dir_63="${command_8}"
-test -s "${temp_path_35}" && bash -n "${temp_path_35}" && chmod 755 "${temp_path_35}" && install -d -o root -g root -m 755 -- "${ccdc_dir_63}" "${__MOD_DIR_3}" && find "${__MOD_DIR_3}" -maxdepth 1 -type f -exec chown root:root -- {\} + && find "${__MOD_DIR_3}" -maxdepth 1 -type f -exec chmod 644 -- {\} +
+ccdc_dir_68="${command_8}"
+test -s "${temp_path_40}" && bash -n "${temp_path_40}" && chmod 755 "${temp_path_40}" && install -d -o root -g root -m 755 -- "${ccdc_dir_68}" "${__MOD_DIR_3}" && find "${__MOD_DIR_3}" -maxdepth 1 -type f -exec chown root:root -- {\} + && find "${__MOD_DIR_3}" -maxdepth 1 -type f -exec chmod 644 -- {\} +
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_64="${__status}"
-    preparation_status_62="${code_64}"
+code_69="${__status}"
+    preparation_status_67="${code_69}"
 fi
-if [ "$(( preparation_status_62 != 0 ))" != 0 ]; then
-    rm -f -- "${temp_path_35}"
+if [ "$(( preparation_status_67 != 0 ))" != 0 ]; then
+    rm -f -- "${temp_path_40}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         exit "${__status}"
     fi
-    error__1_v0 "INSTALL: Could not prepare the loader or module directory (exit ${preparation_status_62}); the existing loader was not replaced"
-    exit "${preparation_status_62}"
+    error__1_v0 "INSTALL: Could not prepare the loader or module directory (exit ${preparation_status_67}); the existing loader was not replaced"
+    exit "${preparation_status_67}"
 fi
 log__0_v0 "INSTALL: Installing loader at ${__CCDC_SCRIPT_PATH_4}" 0
-mv -fT -- "${temp_path_35}" "${__CCDC_SCRIPT_PATH_4}"
+mv -fT -- "${temp_path_40}" "${__CCDC_SCRIPT_PATH_4}"
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_65="${__status}"
-    rm -f -- "${temp_path_35}"
+code_70="${__status}"
+    rm -f -- "${temp_path_40}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         exit "${__status}"
     fi
     error__1_v0 "Could not install ccdc at ${__CCDC_SCRIPT_PATH_4}"
-    exit "${code_65}"
+    exit "${code_70}"
 fi
 echo "Successfully installed ccdc at ${__CCDC_SCRIPT_PATH_4}"
 echo "Modules directory: ${__MOD_DIR_3}"

@@ -13,55 +13,46 @@ else
 fi
 # split(text: Text, delimiter: Text)
 split__4_v0() {
-    local text_600="${1}"
-    local delimiter_601="${2}"
-    local result_602=()
+    local text_454="${1}"
+    local delimiter_455="${2}"
+    local result_456=()
     if [ "$([ "_${EXEC_SHELL}" != "_zsh" ]; echo $?)" != 0 ]; then
-        IFS="${delimiter_601}" read -rd '' -A result_602 < <(printf %s "$text_600")
+        IFS="${delimiter_455}" read -rd '' -A result_456 < <(printf %s "$text_454")
         __status=$?
     elif [ "$([ "_${EXEC_SHELL}" != "_ksh" ]; echo $?)" != 0 ]; then
-        if [ "$([ "_${delimiter_601}" != "_
+        if [ "$([ "_${delimiter_455}" != "_
 " ]; echo $?)" != 0 ]; then
-            while read -r -d $'\n'; do result_602+=("$REPLY"); done < <(echo "$text_600")
+            while read -r -d $'\n'; do result_456+=("$REPLY"); done < <(echo "$text_454")
             __status=$?
         else
-            IFS="${delimiter_601}" read -rd '' -a result_602 < <(printf %s "$text_600")
+            IFS="${delimiter_455}" read -rd '' -a result_456 < <(printf %s "$text_454")
             __status=$?
         fi
     elif [ "$([ "_${EXEC_SHELL}" != "_bash" ]; echo $?)" != 0 ]; then
-        IFS="${delimiter_601}" read -rd '' -a result_602 < <(printf %s "$text_600")
+        IFS="${delimiter_455}" read -rd '' -a result_456 < <(printf %s "$text_454")
         __status=$?
     fi
-    ret_split4_v0=("${result_602[@]}")
-    return 0
-}
-
-# split_lines(text: Text)
-split_lines__5_v0() {
-    local text_599="${1}"
-    split__4_v0 "${text_599}" "
-"
-    ret_split_lines5_v0=("${ret_split4_v0[@]}")
+    ret_split4_v0=("${result_456[@]}")
     return 0
 }
 
 # trim(text: Text)
 trim__10_v0() {
-    local text_604="${1}"
-    local result_605=""
-    result_605="${text_604#${text_604%%[![:space:]]*}}"
+    local text_469="${1}"
+    local result_470=""
+    result_470="${text_469#${text_469%%[![:space:]]*}}"
     __status=$?
-    result_605="${result_605%${result_605##*[![:space:]]}}"
+    result_470="${result_470%${result_470##*[![:space:]]}}"
     __status=$?
-    ret_trim10_v0="${result_605}"
+    ret_trim10_v0="${result_470}"
     return 0
 }
 
 # starts_with(text: Text, prefix: Text)
 starts_with__22_v0() {
-    local text_24="${1}"
-    local prefix_25="${2}"
-    [[ "${text_24}" == "${prefix_25}"* ]]
+    local text_21="${1}"
+    local prefix_22="${2}"
+    [[ "${text_21}" == "${prefix_22}"* ]]
     __status=$?
     ret_starts_with22_v0="$(( __status == 0 ))"
     return 0
@@ -69,9 +60,9 @@ starts_with__22_v0() {
 
 # ends_with(text: Text, suffix: Text)
 ends_with__23_v0() {
-    local text_568="${1}"
-    local suffix_569="${2}"
-    [[ "${text_568}" == *"${suffix_569}" ]]
+    local text_452="${1}"
+    local suffix_453="${2}"
+    [[ "${text_452}" == *"${suffix_453}" ]]
     __status=$?
     ret_ends_with23_v0="$(( __status == 0 ))"
     return 0
@@ -79,47 +70,47 @@ ends_with__23_v0() {
 
 # slice(text: Text, index: Int, length: Int)
 slice__24_v0() {
-    local text_570="${1}"
-    local index_571="${2}"
-    local length_572="${3}"
-    local result_573=""
-    if [ "$(( length_572 == 0 ))" != 0 ]; then
-        local __length_1="${text_570}"
-        length_572="$(( ${#__length_1} - index_571 ))"
+    local text_478="${1}"
+    local index_479="${2}"
+    local length_480="${3}"
+    local result_481=""
+    if [ "$(( length_480 == 0 ))" != 0 ]; then
+        local __length_1="${text_478}"
+        length_480="$(( ${#__length_1} - index_479 ))"
     fi
-    if [ "$(( length_572 <= 0 ))" != 0 ]; then
-        ret_slice24_v0="${result_573}"
+    if [ "$(( length_480 <= 0 ))" != 0 ]; then
+        ret_slice24_v0="${result_481}"
         return 0
     fi
-    result_573="${text_570: ${index_571}: ${length_572}}"
+    result_481="${text_478: ${index_479}: ${length_480}}"
     __status=$?
-    ret_slice24_v0="${result_573}"
+    ret_slice24_v0="${result_481}"
     return 0
 }
 
 __VERBOSITY_3=0
-__GITHUB_URL_4="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/refs/heads/main/"
+__GITHUB_URL_4="https://github.com/BYU-CCDC/linux-hardening-public/raw/branch/main/build/"
 __MOD_DIR_6="/usr/lib/ccdc/modules/"
 # log(message: Text, level: Int)
 log__37_v0() {
-    local message_30="${1}"
-    local level_31="${2}"
-    local log_levels_32=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
-    if [ "$(( $(( __VERBOSITY_3 >= level_31 )) && $(( __VERBOSITY_3 != -1 )) ))" != 0 ]; then
-        printf '%s\n' "${log_levels_32[${level_31}]?"Index out of bounds (at src/utils/utils.ab:8:25)"}"" ""${message_30}"
+    local message_26="${1}"
+    local level_27="${2}"
+    local log_levels_28=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
+    if [ "$(( $(( __VERBOSITY_3 >= level_27 )) && $(( __VERBOSITY_3 != -1 )) ))" != 0 ]; then
+        printf '%s\n' "${log_levels_28[${level_27}]?"Index out of bounds (at src/utils/utils.ab:8:25)"}"" ""${message_26}"
     fi
 }
 
 # error(message: Text)
 error__38_v0() {
-    local message_16="${1}"
-    echo "[ERROR]: ""${message_16}"
+    local message_14="${1}"
+    echo "[ERROR]: ""${message_14}"
 }
 
 # dir_exists(path: Text)
 dir_exists__43_v0() {
-    local path_563="${1}"
-    [ -d "${path_563}" ]
+    local path_473="${1}"
+    [ -d "${path_473}" ]
     __status=$?
     ret_dir_exists43_v0="$(( __status == 0 ))"
     return 0
@@ -127,8 +118,8 @@ dir_exists__43_v0() {
 
 # file_exists(path: Text)
 file_exists__44_v0() {
-    local path_550="${1}"
-    [ -f "${path_550}" ]
+    local path_462="${1}"
+    [ -f "${path_462}" ]
     __status=$?
     ret_file_exists44_v0="$(( __status == 0 ))"
     return 0
@@ -136,9 +127,9 @@ file_exists__44_v0() {
 
 # file_read(path: Text)
 file_read__45_v0() {
-    local path_551="${1}"
+    local path_463="${1}"
     local command_3
-    command_3="$(< "${path_551}")"
+    command_3="$(< "${path_463}")"
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_file_read45_v0=''
@@ -150,11 +141,11 @@ file_read__45_v0() {
 
 # file_write(path: Text, content: Text)
 file_write__46_v0() {
-    local path_590="${1}"
-    local content_591="${2}"
+    local path_498="${1}"
+    local content_499="${2}"
     local command_4
     command_4="$(printf '%s
-' "${content_591}" > "${path_590}")"
+' "${content_499}" > "${path_498}")"
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_file_write46_v0=''
@@ -166,11 +157,11 @@ file_write__46_v0() {
 
 # dir_create(path: Text)
 dir_create__49_v0() {
-    local path_562="${1}"
-    dir_exists__43_v0 "${path_562}"
+    local path_472="${1}"
+    dir_exists__43_v0 "${path_472}"
     local ret_dir_exists43_v0__87_12="${ret_dir_exists43_v0}"
     if [ "$(( ! ret_dir_exists43_v0__87_12 ))" != 0 ]; then
-        mkdir -p "${path_562}"
+        mkdir -p "${path_472}"
         __status=$?
         if [ "${__status}" != 0 ]; then
             ret_dir_create49_v0=''
@@ -180,410 +171,338 @@ dir_create__49_v0() {
 }
 
 # build_url(relative_path: Text)
-build_url__70_v0() {
-    local relative_path_566="${1}"
-    local base_567="${__GITHUB_URL_4}"
-    local __length_5="${base_567}"
+build_url__69_v0() {
+    local relative_path_476="${1}"
+    local base_477="${__GITHUB_URL_4}"
+    local __length_5="${base_477}"
     while [ "$(( ${#__length_5} > 0 ))" != 0 ]; do
-        ends_with__23_v0 "${base_567}" "/"
+        ends_with__23_v0 "${base_477}" "/"
         local ret_ends_with23_v0__9_16="${ret_ends_with23_v0}"
         if [ "$(( ! ret_ends_with23_v0__9_16 ))" != 0 ]; then
             break
         fi
-        local __length_6="${base_567}"
-        slice__24_v0 "${base_567}" 0 "$(( ${#__length_6} - 1 ))"
-        base_567="${ret_slice24_v0}"
+        local __length_6="${base_477}"
+        slice__24_v0 "${base_477}" 0 "$(( ${#__length_6} - 1 ))"
+        base_477="${ret_slice24_v0}"
     done
-    ret_build_url70_v0="${base_567}""/""${relative_path_566}"
+    ret_build_url69_v0="${base_477}""/""${relative_path_476}"
     return 0
 }
 
+# module_path_safe(mod_name: Text)
+module_path_safe__70_v0() {
+    local mod_name_451="${1}"
+    starts_with__22_v0 "${mod_name_451}" "/"
+    local ret_starts_with22_v0__17_26="${ret_starts_with22_v0}"
+    ends_with__23_v0 "${mod_name_451}" "/"
+    local ret_ends_with23_v0__17_56="${ret_ends_with23_v0}"
+    if [ "$(( $(( $([ "_${mod_name_451}" != "_" ]; echo $?) || ret_starts_with22_v0__17_26 )) || ret_ends_with23_v0__17_56 ))" != 0 ]; then
+        ret_module_path_safe70_v0=0
+        return 0
+    fi
+    split__4_v0 "${mod_name_451}" "/"
+    local ret_split4_v0__18_22=("${ret_split4_v0[@]}")
+    for component_457 in "${ret_split4_v0__18_22[@]}"; do
+        if [ "$(( $([ "_${component_457}" != "_." ]; echo $?) || $([ "_${component_457}" != "_.." ]; echo $?) ))" != 0 ]; then
+            ret_module_path_safe70_v0=0
+            return 0
+        fi
+    done
+    ret_module_path_safe70_v0=1
+    return 0
+}
+
+# require_module_path(mod_name: Text)
+require_module_path__71_v0() {
+    local mod_name_450="${1}"
+    module_path_safe__70_v0 "${mod_name_450}"
+    local ret_module_path_safe70_v0__25_12="${ret_module_path_safe70_v0}"
+    if [ "$(( ! ret_module_path_safe70_v0__25_12 ))" != 0 ]; then
+        error__38_v0 "MODULE: Expected a relative module name without . or .. path components"
+        ret_require_module_path71_v0=''
+        return 1
+    fi
+}
+
 # validate_module(mod_name: Text, mod_code: Text)
-validate_module__71_v0() {
-    local mod_name_555="${1}"
-    local mod_code_556="${2}"
-    local name_pattern_557="^# @module_name: [^[:space:]]+[[:space:]]*\$"
-    local imports_pattern_558="^# @mod-imports:([[:space:]]*| [^[:space:],]+(, [^[:space:],]+)*)\$"
-    printf '%s
-' "${mod_code_556}" | (
-        IFS= read -r module_shebang || exit 1
-        case "$module_shebang" in
-            '#!/bin/bash'|'#!/usr/bin/bash'|'#!/usr/bin/env bash') ;;
-            *) exit 1 ;;
-        esac
-        IFS= read -r module_name && [[ "$module_name" =~ ${name_pattern_557} ]] || exit 2
-        IFS= read -r module_imports && [[ "$module_imports" =~ ${imports_pattern_558} ]] || exit 3
-    )
+validate_module__72_v0() {
+    local mod_name_467="${1}"
+    local mod_code_468="${2}"
+    require_module_path__71_v0 "${mod_name_467}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    line_number_559="${__status}"
-        local fields_560=("Bash shebang" "@module_name" "@mod-imports")
-        error__38_v0 "VALIDATE_MODULE: ${mod_name_555}: missing or invalid ${fields_560[$(( line_number_559 - 1 ))]?"Index out of bounds (at src/utils/modules.ab:30:72)"} on line ${line_number_559}"
-        ret_validate_module71_v0=''
+        ret_validate_module72_v0=''
+        return "${__status}"
+    fi
+    trim__10_v0 "${mod_code_468}"
+    local ret_trim10_v0__34_8="${ret_trim10_v0}"
+    if [ "$([ "_${ret_trim10_v0__34_8}" != "_" ]; echo $?)" != 0 ]; then
+        error__38_v0 "VALIDATE_MODULE: ${mod_name_467}: empty Bash script"
+        ret_validate_module72_v0=''
         return 1
     fi
     printf '%s
-' "${mod_code_556}" | bash -n
+' "${mod_code_468}" | bash -n
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_561="${__status}"
-        error__38_v0 "VALIDATE_MODULE: ${mod_name_555}: invalid Bash syntax (exit ${code_561})"
-        ret_validate_module71_v0=''
-        return "${code_561}"
+    code_471="${__status}"
+        error__38_v0 "VALIDATE_MODULE: ${mod_name_467}: invalid Bash syntax (exit ${code_471})"
+        ret_validate_module72_v0=''
+        return "${code_471}"
     fi
-    log__37_v0 "VALIDATE_MODULE: ${mod_name_555}: header and Bash syntax valid" 2
+    log__37_v0 "VALIDATE_MODULE: ${mod_name_467}: nonempty Bash syntax valid" 2
 }
 
 # is_downloaded(mod_name: Text)
-is_downloaded__72_v0() {
-    local mod_name_548="${1}"
-    local mod_path_549="${__MOD_DIR_6}""${mod_name_548}"
-    log__37_v0 "IS_DOWNLOADED: Resolved mod_name = ${mod_path_549}" 2
-    log__37_v0 "IS_DOWNLOADED: Checking if ${mod_path_549} is downloaded" 1
-    file_exists__44_v0 "${__MOD_DIR_6}""${mod_name_548}"
-    local ret_file_exists44_v0__46_8="${ret_file_exists44_v0}"
-    if [ "${ret_file_exists44_v0__46_8}" != 0 ]; then
-        log__37_v0 "IS_DOWNLOADED: ${mod_path_549} is downloaded" 1
-        ret_is_downloaded72_v0=1
+is_downloaded__73_v0() {
+    local mod_name_460="${1}"
+    module_path_safe__70_v0 "${mod_name_460}"
+    local ret_module_path_safe70_v0__48_12="${ret_module_path_safe70_v0}"
+    if [ "$(( ! ret_module_path_safe70_v0__48_12 ))" != 0 ]; then
+        ret_is_downloaded73_v0=0
+        return 0
+    fi
+    local mod_path_461="${__MOD_DIR_6}""${mod_name_460}"
+    log__37_v0 "IS_DOWNLOADED: Resolved mod_name = ${mod_path_461}" 2
+    log__37_v0 "IS_DOWNLOADED: Checking if ${mod_path_461} is downloaded" 1
+    file_exists__44_v0 "${__MOD_DIR_6}""${mod_name_460}"
+    local ret_file_exists44_v0__52_8="${ret_file_exists44_v0}"
+    if [ "${ret_file_exists44_v0__52_8}" != 0 ]; then
+        log__37_v0 "IS_DOWNLOADED: ${mod_path_461} is downloaded" 1
+        ret_is_downloaded73_v0=1
         return 0
     else
-        log__37_v0 "IS_DOWNLOADED: ${mod_path_549} not downloaded" 1
-        ret_is_downloaded72_v0=0
+        log__37_v0 "IS_DOWNLOADED: ${mod_path_461} not downloaded" 1
+        ret_is_downloaded73_v0=0
         return 0
     fi
 }
 
 # download(mod_name: Text)
-download__73_v0() {
-    local mod_name_565="${1}"
-    build_url__70_v0 "modules/""${mod_name_565}"
-    local url_574="${ret_build_url70_v0}"
-    local destination_575="${__MOD_DIR_6}""${mod_name_565}"
-    log__37_v0 "DOWNLOAD: Downloading ${mod_name_565}" 0
-    log__37_v0 "DOWNLOAD: URL = ${url_574}; destination = ${destination_575}" 2
-    local mod_code_576=""
-    local download_status_577=0
-    local has_curl_578=1
+download__74_v0() {
+    local mod_name_475="${1}"
+    require_module_path__71_v0 "${mod_name_475}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_download74_v0=''
+        return "${__status}"
+    fi
+    build_url__69_v0 "modules/""${mod_name_475}"
+    local url_482="${ret_build_url69_v0}"
+    local destination_483="${__MOD_DIR_6}""${mod_name_475}"
+    log__37_v0 "DOWNLOAD: Downloading ${mod_name_475}" 0
+    log__37_v0 "DOWNLOAD: URL = ${url_482}; destination = ${destination_483}" 2
+    local mod_code_484=""
+    local download_status_485=0
+    local has_curl_486=1
     command -v curl > /dev/null
     __status=$?
     if [ "${__status}" != 0 ]; then
-        has_curl_578=0
+        has_curl_486=0
     fi
-    if [ "${has_curl_578}" != 0 ]; then
-        local command_8
-        command_8="$(curl --fail --location --silent --show-error "${url_574}")"
+    if [ "${has_curl_486}" != 0 ]; then
+        local command_9
+        command_9="$(curl --fail --location --silent --show-error "${url_482}")"
         __status=$?
         if [ "${__status}" != 0 ]; then
-        code_579="${__status}"
-            download_status_577="${code_579}"
+        code_487="${__status}"
+            download_status_485="${code_487}"
         fi
-        mod_code_576="${command_8}"
+        mod_code_484="${command_9}"
     else
-        local has_wget_580=1
+        local has_wget_488=1
         command -v wget > /dev/null
         __status=$?
         if [ "${__status}" != 0 ]; then
-            has_wget_580=0
+            has_wget_488=0
         fi
-        if [ "$(( ! has_wget_580 ))" != 0 ]; then
-            error__38_v0 "DOWNLOAD: ${mod_name_565}: no curl or wget; URL = ${url_574}; destination = ${destination_575}; exit 1"
-            ret_download73_v0=''
+        if [ "$(( ! has_wget_488 ))" != 0 ]; then
+            error__38_v0 "DOWNLOAD: ${mod_name_475}: no curl or wget; URL = ${url_482}; destination = ${destination_483}; exit 1"
+            ret_download74_v0=''
             return 1
         fi
-        local command_9
-        command_9="$(wget --no-verbose --output-document=- "${url_574}")"
+        local command_10
+        command_10="$(wget --no-verbose --output-document=- "${url_482}")"
         __status=$?
         if [ "${__status}" != 0 ]; then
-        code_581="${__status}"
-            download_status_577="${code_581}"
+        code_489="${__status}"
+            download_status_485="${code_489}"
         fi
-        mod_code_576="${command_9}"
+        mod_code_484="${command_10}"
     fi
-    if [ "$(( download_status_577 != 0 ))" != 0 ]; then
-        error__38_v0 "DOWNLOAD: ${mod_name_565}: failed; URL = ${url_574}; destination = ${destination_575}; exit ${download_status_577}"
-        ret_download73_v0=''
-        return "${download_status_577}"
+    if [ "$(( download_status_485 != 0 ))" != 0 ]; then
+        error__38_v0 "DOWNLOAD: ${mod_name_475}: failed; URL = ${url_482}; destination = ${destination_483}; exit ${download_status_485}"
+        ret_download74_v0=''
+        return "${download_status_485}"
     fi
-    validate_module__71_v0 "${mod_name_565}" "${mod_code_576}"
+    validate_module__72_v0 "${mod_name_475}" "${mod_code_484}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_582="${__status}"
-        error__38_v0 "DOWNLOAD: ${mod_name_565}: invalid response; URL = ${url_574}; destination = ${destination_575}; exit ${code_582}"
-        ret_download73_v0=''
-        return "${code_582}"
+    code_490="${__status}"
+        error__38_v0 "DOWNLOAD: ${mod_name_475}: invalid response; URL = ${url_482}; destination = ${destination_483}; exit ${code_490}"
+        ret_download74_v0=''
+        return "${code_490}"
     fi
-    log__37_v0 "DOWNLOAD: Downloaded and validated ${mod_name_565}" 1
-    ret_download73_v0="${mod_code_576}"
+    log__37_v0 "DOWNLOAD: Downloaded and validated ${mod_name_475}" 1
+    ret_download74_v0="${mod_code_484}"
     return 0
 }
 
 # write_dep(mod_name: Text, dep_code: Text)
-write_dep__74_v0() {
-    local mod_name_584="${1}"
-    local dep_code_585="${2}"
-    local dep_path_586="${__MOD_DIR_6}""${mod_name_584}"
-    log__37_v0 "WRITE_DEP: Resolved dep_path = ${dep_path_586}" 2
-    log__37_v0 "WRITE_DEP: Writing ${dep_path_586}" 0
-    local command_10
-    command_10="$(mktemp "${dep_path_586}.XXXXXX")"
+write_dep__75_v0() {
+    local mod_name_492="${1}"
+    local dep_code_493="${2}"
+    require_module_path__71_v0 "${mod_name_492}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_587="${__status}"
-        error__38_v0 "WRITE_DEP: Failed to create temporary file for ${dep_path_586} (exit ${code_587})"
-        ret_write_dep74_v0=''
-        return "${code_587}"
+        ret_write_dep75_v0=''
+        return "${__status}"
     fi
-    local temp_path_588="${command_10}"
-    local write_status_589=0
-    file_write__46_v0 "${temp_path_588}" "${dep_code_585}"
+    local dep_path_494="${__MOD_DIR_6}""${mod_name_492}"
+    log__37_v0 "WRITE_DEP: Resolved dep_path = ${dep_path_494}" 2
+    log__37_v0 "WRITE_DEP: Writing ${dep_path_494}" 0
+    local command_11
+    command_11="$(mktemp "${dep_path_494}.XXXXXX")"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_592="${__status}"
-        write_status_589="${code_592}"
+    code_495="${__status}"
+        error__38_v0 "WRITE_DEP: Failed to create temporary file for ${dep_path_494} (exit ${code_495})"
+        ret_write_dep75_v0=''
+        return "${code_495}"
     fi
-    if [ "$(( write_status_589 == 0 ))" != 0 ]; then
-        chmod 644 -- "${temp_path_588}" && mv -fT -- "${temp_path_588}" "${dep_path_586}"
+    local temp_path_496="${command_11}"
+    local write_status_497=0
+    file_write__46_v0 "${temp_path_496}" "${dep_code_493}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_500="${__status}"
+        write_status_497="${code_500}"
+    fi
+    if [ "$(( write_status_497 == 0 ))" != 0 ]; then
+        test ! -d "${dep_path_494}" && chmod 644 "${temp_path_496}" && mv -f -- "${temp_path_496}" "${dep_path_494}"
         __status=$?
         if [ "${__status}" != 0 ]; then
-        code_593="${__status}"
-            write_status_589="${code_593}"
+        code_501="${__status}"
+            write_status_497="${code_501}"
         fi
     fi
-    if [ "$(( write_status_589 != 0 ))" != 0 ]; then
-        rm -f -- "${temp_path_588}"
+    if [ "$(( write_status_497 != 0 ))" != 0 ]; then
+        rm -f -- "${temp_path_496}"
         __status=$?
         if [ "${__status}" != 0 ]; then
-            ret_write_dep74_v0=''
+            ret_write_dep75_v0=''
             return "${__status}"
         fi
-        error__38_v0 "WRITE_DEP: Failed to save ${dep_path_586} (exit ${write_status_589}); existing cache unchanged"
-        ret_write_dep74_v0=''
-        return "${write_status_589}"
+        error__38_v0 "WRITE_DEP: Failed to save ${dep_path_494} (exit ${write_status_497}); existing cache unchanged"
+        ret_write_dep75_v0=''
+        return "${write_status_497}"
     fi
-    log__37_v0 "WRITE_DEP: Saved ${dep_path_586}" 1
+    log__37_v0 "WRITE_DEP: Saved ${dep_path_494}" 1
 }
 
 # make_ccdc_dir()
-make_ccdc_dir__75_v0() {
+make_ccdc_dir__76_v0() {
     log__37_v0 "MAKE_CCDC_DIR: Creating ${__MOD_DIR_6}" 0
     dir_create__49_v0 "${__MOD_DIR_6}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_564="${__status}"
-        error__38_v0 "MAKE_CCDC_DIR: Failed to create ${__MOD_DIR_6} (exit ${code_564})"
-        ret_make_ccdc_dir75_v0=''
-        return "${code_564}"
+    code_474="${__status}"
+        error__38_v0 "MAKE_CCDC_DIR: Failed to create ${__MOD_DIR_6} (exit ${code_474})"
+        ret_make_ccdc_dir76_v0=''
+        return "${code_474}"
     fi
     log__37_v0 "MAKE_CCDC_DIR: Directory ready" 1
 }
 
-# extract_imports(mod_name: Text)
-extract_imports__76_v0() {
-    local mod_name_594="${1}"
-    local mod_path_595="${__MOD_DIR_6}""${mod_name_594}"
-    log__37_v0 "EXTRACT_IMPORTS: Reading header from ${mod_path_595}" 2
-    file_exists__44_v0 "${mod_path_595}"
-    local ret_file_exists44_v0__135_12="${ret_file_exists44_v0}"
-    if [ "$(( ! ret_file_exists44_v0__135_12 ))" != 0 ]; then
-        error__38_v0 "EXTRACT_IMPORTS: Module file missing: ${mod_path_595}"
-        ret_extract_imports76_v0=()
-        return 1
-    fi
-    file_read__45_v0 "${mod_path_595}"
-    __status=$?
-    if [ "${__status}" != 0 ]; then
-    code_596="${__status}"
-        error__38_v0 "EXTRACT_IMPORTS: Failed to read ${mod_path_595} (exit ${code_596})"
-        ret_extract_imports76_v0=()
-        return "${code_596}"
-    fi
-    local mod_code_597="${ret_file_read45_v0}"
-    local imports_598=()
-    split_lines__5_v0 "${mod_code_597}"
-    local ret_split_lines5_v0__144_17=("${ret_split_lines5_v0[@]}")
-    for line_603 in "${ret_split_lines5_v0__144_17[@]}"; do
-        trim__10_v0 "${line_603}"
-        local header_line_606="${ret_trim10_v0}"
-        if [ "$([ "_${header_line_606}" != "_" ]; echo $?)" != 0 ]; then
-            continue
-        fi
-        local comment_607=""
-        starts_with__22_v0 "${header_line_606}" "//"
-        local ret_starts_with22_v0__151_13="${ret_starts_with22_v0}"
-        starts_with__22_v0 "${header_line_606}" "#"
-        local ret_starts_with22_v0__152_13="${ret_starts_with22_v0}"
-        if [ "${ret_starts_with22_v0__151_13}" != 0 ]; then
-            slice__24_v0 "${header_line_606}" 2 0
-            local ret_slice24_v0__151_61="${ret_slice24_v0}"
-            trim__10_v0 "${ret_slice24_v0__151_61}"
-            comment_607="${ret_trim10_v0}"
-        elif [ "${ret_starts_with22_v0__152_13}" != 0 ]; then
-            slice__24_v0 "${header_line_606}" 1 0
-            local ret_slice24_v0__152_60="${ret_slice24_v0}"
-            trim__10_v0 "${ret_slice24_v0__152_60}"
-            comment_607="${ret_trim10_v0}"
-        else
-            break
-        fi
-        local prefix_608="@mod-imports:"
-        starts_with__22_v0 "${comment_607}" "${prefix_608}"
-        local ret_starts_with22_v0__156_12="${ret_starts_with22_v0}"
-        if [ "${ret_starts_with22_v0__156_12}" != 0 ]; then
-            local __length_14="${prefix_608}"
-            slice__24_v0 "${comment_607}" "${#__length_14}" 0
-            local import_list_609="${ret_slice24_v0}"
-            split__4_v0 "${import_list_609}" ","
-            local ret_split4_v0__158_26=("${ret_split4_v0[@]}")
-            for entry_610 in "${ret_split4_v0__158_26[@]}"; do
-                trim__10_v0 "${entry_610}"
-                local imported_module_611="${ret_trim10_v0}"
-                if [ "$([ "_${imported_module_611}" == "_" ]; echo $?)" != 0 ]; then
-                    log__37_v0 "EXTRACT_IMPORTS: Found import ${imported_module_611}" 2
-                    imports_598+=("${imported_module_611}")
-                fi
-            done
-            ret_extract_imports76_v0=("${imports_598[@]}")
-            return 0
-        fi
-    done
-    log__37_v0 "EXTRACT_IMPORTS: No import declaration in ${mod_name_594}" 2
-    ret_extract_imports76_v0=("${imports_598[@]}")
-    return 0
-}
-
 # ensure_module(mod_name: Text)
 ensure_module__77_v0() {
-    local mod_name_546="${1}"
-    local mod_path_547="${__MOD_DIR_6}""${mod_name_546}"
-    is_downloaded__72_v0 "${mod_name_546}"
-    local ret_is_downloaded72_v0__175_8="${ret_is_downloaded72_v0}"
-    if [ "${ret_is_downloaded72_v0__175_8}" != 0 ]; then
-        file_read__45_v0 "${__MOD_DIR_6}""${mod_name_546}"
+    local mod_name_458="${1}"
+    local mod_path_459="${__MOD_DIR_6}""${mod_name_458}"
+    is_downloaded__73_v0 "${mod_name_458}"
+    local ret_is_downloaded73_v0__140_8="${ret_is_downloaded73_v0}"
+    if [ "${ret_is_downloaded73_v0__140_8}" != 0 ]; then
+        file_read__45_v0 "${__MOD_DIR_6}""${mod_name_458}"
         __status=$?
         if [ "${__status}" != 0 ]; then
-        code_552="${__status}"
-            error__38_v0 "CACHE: Cannot read ${mod_path_547} (exit ${code_552})"
+        code_464="${__status}"
+            error__38_v0 "CACHE: Cannot read ${mod_path_459} (exit ${code_464})"
             ret_ensure_module77_v0=''
-            return "${code_552}"
+            return "${code_464}"
         fi
-        local cached_code_553="${ret_file_read45_v0}"
-        local valid_554=1
-        validate_module__71_v0 "${mod_name_546}" "${cached_code_553}"
+        local cached_code_465="${ret_file_read45_v0}"
+        local valid_466=1
+        validate_module__72_v0 "${mod_name_458}" "${cached_code_465}"
         __status=$?
         if [ "${__status}" != 0 ]; then
-            valid_554=0
+            valid_466=0
         fi
-        if [ "${valid_554}" != 0 ]; then
-            log__37_v0 "CACHE: Keeping validated ${mod_name_546}" 1
+        if [ "${valid_466}" != 0 ]; then
+            log__37_v0 "CACHE: Keeping validated ${mod_name_458}" 1
             ret_ensure_module77_v0=''
             return 0
         fi
-        log__37_v0 "CACHE: Replacing invalid ${mod_path_547}" 0
+        log__37_v0 "CACHE: Replacing invalid ${mod_path_459}" 0
     fi
-    make_ccdc_dir__75_v0 
+    make_ccdc_dir__76_v0 
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_ensure_module77_v0=''
         return "${__status}"
     fi
-    download__73_v0 "${mod_name_546}"
+    download__74_v0 "${mod_name_458}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_ensure_module77_v0=''
         return "${__status}"
     fi
-    local mod_code_583="${ret_download73_v0}"
-    write_dep__74_v0 "${mod_name_546}" "${mod_code_583}"
+    local mod_code_491="${ret_download74_v0}"
+    write_dep__75_v0 "${mod_name_458}" "${mod_code_491}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_ensure_module77_v0=''
         return "${__status}"
     fi
-}
-
-# prepare_module(mod_name: Text, chain: [Text], prepared: [Text])
-prepare_module__78_v0() {
-    local mod_name_539="${1}"
-    local chain_540=("${!2}")
-    local -n prepared_541="${3}"
-    for ancestor_542 in "${chain_540[@]}"; do
-        if [ "$([ "_${ancestor_542}" != "_${mod_name_539}" ]; echo $?)" != 0 ]; then
-            local cycle_543=""
-            for entry_544 in "${chain_540[@]}"; do
-                cycle_543+="${entry_544}"" -> "
-            done
-            error__38_v0 "IMPORT_MODULE: Dependency cycle: ${cycle_543}${mod_name_539}"
-            ret_prepare_module78_v0=''
-            return 1
-        fi
-    done
-    for ready_545 in "${prepared_541[@]}"; do
-        if [ "$([ "_${ready_545}" != "_${mod_name_539}" ]; echo $?)" != 0 ]; then
-            ret_prepare_module78_v0=''
-            return 0
-        fi
-    done
-    ensure_module__77_v0 "${mod_name_539}"
-    __status=$?
-    if [ "${__status}" != 0 ]; then
-        ret_prepare_module78_v0=''
-        return "${__status}"
-    fi
-    extract_imports__76_v0 "${mod_name_539}"
-    __status=$?
-    if [ "${__status}" != 0 ]; then
-        ret_prepare_module78_v0=''
-        return "${__status}"
-    fi
-    local imports_612=("${ret_extract_imports76_v0[@]}")
-    local array_24=("${mod_name_539}")
-    local next_chain_613=("${chain_540[@]}" "${array_24[@]}")
-    for dependency_614 in "${imports_612[@]}"; do
-        prepare_module__78_v0 "${dependency_614}" next_chain_613[@] "${!prepared_541}"
-        __status=$?
-        if [ "${__status}" != 0 ]; then
-            ret_prepare_module78_v0=''
-            return "${__status}"
-        fi
-    done
-    prepared_541+=("${mod_name_539}")
 }
 
 # import_module(module_name: Text)
-import_module__79_v0() {
-    local module_name_537="${1}"
-    local prepared_538=()
-    local array_30=()
-    prepare_module__78_v0 "${module_name_537}" array_30[@] "prepared_538"
+import_module__78_v0() {
+    local module_name_449="${1}"
+    require_module_path__71_v0 "${module_name_449}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-        ret_import_module79_v0=''
+        ret_import_module78_v0=''
+        return "${__status}"
+    fi
+    ensure_module__77_v0 "${module_name_449}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_import_module78_v0=''
         return "${__status}"
     fi
 }
 
 # run_module(module_name: Text, module_args: [Text])
 run_module__80_v0() {
-    local module_name_535="${1}"
-    local module_args_536=("${!2}")
-    import_module__79_v0 "${module_name_535}"
+    local module_name_447="${1}"
+    local module_args_448=("${!2}")
+    import_module__78_v0 "${module_name_447}"
     __status=$?
     if [ "${__status}" != 0 ]; then
         ret_run_module80_v0=''
         return "${__status}"
     fi
-    local mod_path_615="${__MOD_DIR_6}""${module_name_535}"
-    log__37_v0 "RUN_MODULE: Executing ${mod_path_615}" 0
-    local __length_31=("${module_args_536[@]}")
-    local argument_count_616="${#__length_31[@]}"
-    log__37_v0 "RUN_MODULE: Forwarding ${argument_count_616} arguments" 2
-    bash -p -- "${mod_path_615}" "${module_args_536[@]}"
+    local mod_path_502="${__MOD_DIR_6}""${module_name_447}"
+    log__37_v0 "RUN_MODULE: Executing ${mod_path_502}" 0
+    local __length_12=("${module_args_448[@]}")
+    local argument_count_503="${#__length_12[@]}"
+    log__37_v0 "RUN_MODULE: Forwarding ${argument_count_503} arguments" 2
+    bash -p -- "${mod_path_502}" "${module_args_448[@]}"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_617="${__status}"
-        error__38_v0 "RUN_MODULE: ${module_name_535} failed (exit ${code_617})"
+    code_504="${__status}"
+        error__38_v0 "RUN_MODULE: ${module_name_447} failed (exit ${code_504})"
         ret_run_module80_v0=''
-        return "${code_617}"
+        return "${code_504}"
     fi
 }
 
@@ -592,24 +511,22 @@ print_help__83_v0() {
     echo "Usage: ccdc [options] <module-name> [module arguments...]"
     echo "       ccdc --help"
     printf '%s\n' ""
-    echo "  -v, --verbose  Enable verbose logging"
-    echo "      --debug    Enable debug logging"
     echo "  -h, --help     Print usage information"
     printf '%s\n' ""
     echo "Validates cached modules, downloads missing or malformed ones, then runs the module."
     echo "The loader requests sudo before any command."
 }
 
-typeset -r args_13=("$0" "$@")
-command_33="$(id -u)"
+typeset -r args_11=("$0" "$@")
+command_14="$(id -u)"
 __status=$?
 if [ "${__status}" != 0 ]; then
-code_14="${__status}"
-    error__38_v0 "MAIN: Could not determine effective user ID (exit ${code_14})"
-    exit "${code_14}"
+code_12="${__status}"
+    error__38_v0 "MAIN: Could not determine effective user ID (exit ${code_12})"
+    exit "${code_12}"
 fi
-user_id_17="${command_33}"
-if [ "$([ "_${user_id_17}" == "_0" ]; echo $?)" != 0 ]; then
+user_id_15="${command_14}"
+if [ "$([ "_${user_id_15}" == "_0" ]; echo $?)" != 0 ]; then
     command -v sudo > /dev/null
     __status=$?
     if [ "${__status}" != 0 ]; then
@@ -619,61 +536,42 @@ if [ "$([ "_${user_id_17}" == "_0" ]; echo $?)" != 0 ]; then
     sudo -v
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_18="${__status}"
-        error__38_v0 "MAIN: Could not obtain sudo access (exit ${code_18})"
-        exit "${code_18}"
+    code_16="${__status}"
+        error__38_v0 "MAIN: Could not obtain sudo access (exit ${code_16})"
+        exit "${code_16}"
     fi
     exec sudo -- bash "$0" "$@"
     __status=$?
     if [ "${__status}" != 0 ]; then
-    code_19="${__status}"
-        error__38_v0 "MAIN: Could not restart with sudo (exit ${code_19})"
-        exit "${code_19}"
+    code_17="${__status}"
+        error__38_v0 "MAIN: Could not restart with sudo (exit ${code_17})"
+        exit "${code_17}"
     fi
 fi
-module_index_20=1
-__length_34=("${args_13[@]}")
-while [ "$(( module_index_20 < ${#__length_34[@]} ))" != 0 ]; do
-    option_21="${args_13[${module_index_20}]?"Index out of bounds (at src/ccdc.ab:42:29)"}"
-    if [ "$(( $([ "_${option_21}" != "_-v" ]; echo $?) || $([ "_${option_21}" != "_--verbose" ]; echo $?) ))" != 0 ]; then
-        if [ "$(( __VERBOSITY_3 < 1 ))" != 0 ]; then
-            __VERBOSITY_3=1
-        fi
-    elif [ "$([ "_${option_21}" != "_--debug" ]; echo $?)" != 0 ]; then
-        __VERBOSITY_3=2
-    elif [ "$(( $([ "_${option_21}" != "_-h" ]; echo $?) || $([ "_${option_21}" != "_--help" ]; echo $?) ))" != 0 ]; then
-        break
+__length_15=("${args_11[@]}")
+if [ "$(( ${#__length_15[@]} == 1 ))" != 0 ]; then
+    print_help__83_v0 
+else
+    mod_name_18="${args_11[1]?"Index out of bounds (at src/ccdc.ab:40:31)"}"
+    if [ "$(( $([ "_${mod_name_18}" != "_--help" ]; echo $?) || $([ "_${mod_name_18}" != "_-h" ]; echo $?) ))" != 0 ]; then
+        print_help__83_v0 
     else
-        starts_with__22_v0 "${option_21}" "-"
-        ret_starts_with22_v0__52_20="${ret_starts_with22_v0}"
-        if [ "${ret_starts_with22_v0__52_20}" != 0 ]; then
-            error__38_v0 "MAIN: Unknown option ${option_21}"
+        starts_with__22_v0 "${mod_name_18}" "-"
+        ret_starts_with22_v0__44_16="${ret_starts_with22_v0}"
+        if [ "${ret_starts_with22_v0__44_16}" != 0 ]; then
+            error__38_v0 "MAIN: Unknown option ${mod_name_18}"
             print_help__83_v0 
             exit 1
         fi
-        break
-    fi
-    module_index_20="$(( module_index_20 + 1 ))"
-done
-__length_35=("${args_13[@]}")
-if [ "$(( module_index_20 >= ${#__length_35[@]} ))" != 0 ]; then
-    print_help__83_v0 
-else
-    mod_name_26="${args_13[${module_index_20}]?"Index out of bounds (at src/ccdc.ab:65:31)"}"
-    if [ "$(( $([ "_${mod_name_26}" != "_--help" ]; echo $?) || $([ "_${mod_name_26}" != "_-h" ]; echo $?) ))" != 0 ]; then
-        print_help__83_v0 
-    else
-        log__37_v0 "MAIN: Loading ${mod_name_26}" 0
-        log__37_v0 "MAIN: Module directory = ${__MOD_DIR_6}" 2
-        log__37_v0 "MAIN: Verbosity = ${__VERBOSITY_3}" 2
-        __length_37=("${args_13[@]}")
-        slice_upper_36="${#__length_37[@]}"
-        slice_offset_38="$(( module_index_20 + 1 ))"
-        slice_offset_38=$((${slice_offset_38} > 0 ? ${slice_offset_38} : 0))
-        slice_length_39="$(( slice_upper_36 - slice_offset_38 ))"
-        slice_length_39=$((${slice_length_39} > 0 ? ${slice_length_39} : 0))
-        mod_args_33=("${args_13[@]:${slice_offset_38}:${slice_length_39}}")
-        run_module__80_v0 "${mod_name_26}" mod_args_33[@]
+        log__37_v0 "MAIN: Loading ${mod_name_18}" 0
+        __length_17=("${args_11[@]}")
+        slice_upper_16="${#__length_17[@]}"
+        slice_offset_18=2
+        slice_offset_18=$((${slice_offset_18} > 0 ? ${slice_offset_18} : 0))
+        slice_length_19="$(( slice_upper_16 - slice_offset_18 ))"
+        slice_length_19=$((${slice_length_19} > 0 ? ${slice_length_19} : 0))
+        mod_args_29=("${args_11[@]:${slice_offset_18}:${slice_length_19}}")
+        run_module__80_v0 "${mod_name_18}" mod_args_29[@]
         __status=$?
         if [ "${__status}" != 0 ]; then
             exit "${__status}"
