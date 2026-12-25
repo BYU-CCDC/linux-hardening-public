@@ -1,0 +1,1011 @@
+#!/usr/bin/env bash
+
+if [ -n "$ZSH_VERSION" ]; then
+    EXEC_SHELL="zsh"
+    IFS='.' read -A EXEC_SHELL_VERSION <<< "$ZSH_VERSION"
+elif [ -n "$KSH_VERSION" ]; then
+    EXEC_SHELL="ksh"
+    __exec_shell_version="${.sh.version##*/}"
+    IFS='.' read -a EXEC_SHELL_VERSION <<< "${__exec_shell_version%% *}"
+else
+    EXEC_SHELL="bash"
+    EXEC_SHELL_VERSION=("${BASH_VERSINFO[0]}" "${BASH_VERSINFO[1]}" "${BASH_VERSINFO[2]}")
+fi
+# split(text: Text, delimiter: Text)
+split__4_v0() {
+    local text_944="${1}"
+    local delimiter_945="${2}"
+    local result_946=()
+    if [ "$([ "_${EXEC_SHELL}" != "_zsh" ]; echo $?)" != 0 ]; then
+        IFS="${delimiter_945}" read -rd '' -A result_946 < <(printf %s "$text_944")
+        __status=$?
+    elif [ "$([ "_${EXEC_SHELL}" != "_ksh" ]; echo $?)" != 0 ]; then
+        if [ "$([ "_${delimiter_945}" != "_
+" ]; echo $?)" != 0 ]; then
+            while read -r -d $'\n'; do result_946+=("$REPLY"); done < <(echo "$text_944")
+            __status=$?
+        else
+            IFS="${delimiter_945}" read -rd '' -a result_946 < <(printf %s "$text_944")
+            __status=$?
+        fi
+    elif [ "$([ "_${EXEC_SHELL}" != "_bash" ]; echo $?)" != 0 ]; then
+        IFS="${delimiter_945}" read -rd '' -a result_946 < <(printf %s "$text_944")
+        __status=$?
+    fi
+    ret_split4_v0=("${result_946[@]}")
+    return 0
+}
+
+# trim(text: Text)
+trim__10_v0() {
+    local text_963="${1}"
+    local result_964=""
+    result_964="${text_963#${text_963%%[![:space:]]*}}"
+    __status=$?
+    result_964="${result_964%${result_964##*[![:space:]]}}"
+    __status=$?
+    ret_trim10_v0="${result_964}"
+    return 0
+}
+
+# starts_with(text: Text, prefix: Text)
+starts_with__22_v0() {
+    local text_940="${1}"
+    local prefix_941="${2}"
+    [[ "${text_940}" == "${prefix_941}"* ]]
+    __status=$?
+    ret_starts_with22_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# ends_with(text: Text, suffix: Text)
+ends_with__23_v0() {
+    local text_942="${1}"
+    local suffix_943="${2}"
+    [[ "${text_942}" == *"${suffix_943}" ]]
+    __status=$?
+    ret_ends_with23_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# slice(text: Text, index: Int, length: Int)
+slice__24_v0() {
+    local text_969="${1}"
+    local index_970="${2}"
+    local length_971="${3}"
+    local result_972=""
+    if [ "$(( length_971 == 0 ))" != 0 ]; then
+        local __length_1="${text_969}"
+        length_971="$(( ${#__length_1} - index_970 ))"
+    fi
+    if [ "$(( length_971 <= 0 ))" != 0 ]; then
+        ret_slice24_v0="${result_972}"
+        return 0
+    fi
+    result_972="${text_969: ${index_970}: ${length_971}}"
+    __status=$?
+    ret_slice24_v0="${result_972}"
+    return 0
+}
+
+# dir_exists(path: Text)
+dir_exists__40_v0() {
+    local path_977="${1}"
+    [ -d "${path_977}" ]
+    __status=$?
+    ret_dir_exists40_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# file_exists(path: Text)
+file_exists__41_v0() {
+    local path_956="${1}"
+    [ -f "${path_956}" ]
+    __status=$?
+    ret_file_exists41_v0="$(( __status == 0 ))"
+    return 0
+}
+
+# file_read(path: Text)
+file_read__42_v0() {
+    local path_957="${1}"
+    local command_2
+    command_2="$(< "${path_957}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_file_read42_v0=''
+        return "${__status}"
+    fi
+    ret_file_read42_v0="${command_2}"
+    return 0
+}
+
+# file_write(path: Text, content: Text)
+file_write__43_v0() {
+    local path_999="${1}"
+    local content_1000="${2}"
+    local command_3
+    command_3="$(printf '%s
+' "${content_1000}" > "${path_999}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_file_write43_v0=''
+        return "${__status}"
+    fi
+    ret_file_write43_v0="${command_3}"
+    return 0
+}
+
+# dir_create(path: Text)
+dir_create__46_v0() {
+    local path_976="${1}"
+    dir_exists__40_v0 "${path_976}"
+    local ret_dir_exists40_v0__87_12="${ret_dir_exists40_v0}"
+    if [ "$(( ! ret_dir_exists40_v0__87_12 ))" != 0 ]; then
+        mkdir -p "${path_976}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_dir_create46_v0=''
+            return "${__status}"
+        fi
+    fi
+}
+
+__VERBOSITY_5=0
+__GITHUB_URL_6="https://raw.githubusercontent.com/BYU-CCDC/linux-hardening-public/main/"
+__MOD_DIR_10="/usr/lib/ccdc/modules/"
+# log(message: Text, level: Int)
+log__64_v0() {
+    local message_953="${1}"
+    local level_954="${2}"
+    local log_levels_955=("[INFO]	" "[VERBOSE]	" "[DEBUG]	")
+    if [ "$(( $(( __VERBOSITY_5 >= level_954 )) && $(( __VERBOSITY_5 != -1 )) ))" != 0 ]; then
+        printf '%s\n' "${log_levels_955[${level_954}]?"Index out of bounds (at src/modules/../utils/utils.ab:8:25)"}"" ""${message_953}"
+    fi
+}
+
+# error(message: Text)
+error__65_v0() {
+    local message_948="${1}"
+    echo "[ERROR]: ""${message_948}"
+}
+
+# build_url(relative_path: Text)
+build_url__68_v0() {
+    local relative_path_980="${1}"
+    local base_981="${__GITHUB_URL_6}"
+    local __length_5="${base_981}"
+    while [ "$(( ${#__length_5} > 0 ))" != 0 ]; do
+        ends_with__23_v0 "${base_981}" "/"
+        local ret_ends_with23_v0__9_16="${ret_ends_with23_v0}"
+        if [ "$(( ! ret_ends_with23_v0__9_16 ))" != 0 ]; then
+            break
+        fi
+        local __length_6="${base_981}"
+        slice__24_v0 "${base_981}" 0 "$(( ${#__length_6} - 1 ))"
+        base_981="${ret_slice24_v0}"
+    done
+    ret_build_url68_v0="${base_981}""/""${relative_path_980}"
+    return 0
+}
+
+# module_path_safe(mod_name: Text)
+module_path_safe__69_v0() {
+    local mod_name_939="${1}"
+    starts_with__22_v0 "${mod_name_939}" "/"
+    local ret_starts_with22_v0__17_26="${ret_starts_with22_v0}"
+    ends_with__23_v0 "${mod_name_939}" "/"
+    local ret_ends_with23_v0__17_56="${ret_ends_with23_v0}"
+    if [ "$(( $(( $([ "_${mod_name_939}" != "_" ]; echo $?) || ret_starts_with22_v0__17_26 )) || ret_ends_with23_v0__17_56 ))" != 0 ]; then
+        ret_module_path_safe69_v0=0
+        return 0
+    fi
+    split__4_v0 "${mod_name_939}" "/"
+    local ret_split4_v0__18_22=("${ret_split4_v0[@]}")
+    for component_947 in "${ret_split4_v0__18_22[@]}"; do
+        if [ "$(( $([ "_${component_947}" != "_." ]; echo $?) || $([ "_${component_947}" != "_.." ]; echo $?) ))" != 0 ]; then
+            ret_module_path_safe69_v0=0
+            return 0
+        fi
+    done
+    ret_module_path_safe69_v0=1
+    return 0
+}
+
+# require_module_path(mod_name: Text)
+require_module_path__70_v0() {
+    local mod_name_938="${1}"
+    module_path_safe__69_v0 "${mod_name_938}"
+    local ret_module_path_safe69_v0__25_12="${ret_module_path_safe69_v0}"
+    if [ "$(( ! ret_module_path_safe69_v0__25_12 ))" != 0 ]; then
+        error__65_v0 "MODULE: Expected a relative module name without . or .. path components"
+        ret_require_module_path70_v0=''
+        return 1
+    fi
+}
+
+# manifest_path()
+manifest_path__71_v0() {
+    local base_968="${__MOD_DIR_10}"
+    local __length_9="${base_968}"
+    while [ "$(( ${#__length_9} > 1 ))" != 0 ]; do
+        ends_with__23_v0 "${base_968}" "/"
+        local ret_ends_with23_v0__37_16="${ret_ends_with23_v0}"
+        if [ "$(( ! ret_ends_with23_v0__37_16 ))" != 0 ]; then
+            break
+        fi
+        local __length_10="${base_968}"
+        slice__24_v0 "${base_968}" 0 "$(( ${#__length_10} - 1 ))"
+        base_968="${ret_slice24_v0}"
+    done
+    local command_11
+    command_11="$(dirname "${base_968}")"
+    __status=$?
+    ret_manifest_path71_v0="${command_11}""/SHA256SUMS"
+    return 0
+}
+
+# verify_module_hash(mod_name: Text, mod_code: Text)
+verify_module_hash__72_v0() {
+    local mod_name_966="${1}"
+    local mod_code_967="${2}"
+    manifest_path__71_v0 
+    local manifest_973="${ret_manifest_path71_v0}"
+    file_exists__41_v0 "${manifest_973}"
+    local ret_file_exists41_v0__46_12="${ret_file_exists41_v0}"
+    if [ "$(( ! ret_file_exists41_v0__46_12 ))" != 0 ]; then
+        ret_verify_module_hash72_v0=''
+        return 0
+    fi
+    local command_12
+    command_12="$(awk -v n="modules/${mod_name_966}" '$2 == n { print $1; exit }' "${manifest_973}")"
+    __status=$?
+    local expected_974="${command_12}"
+    if [ "$([ "_${expected_974}" != "_" ]; echo $?)" != 0 ]; then
+        error__65_v0 "VERIFY: ${mod_name_966} is not listed in ${manifest_973}; refusing an unpinned module"
+        ret_verify_module_hash72_v0=''
+        return 1
+    fi
+    local command_13
+    command_13="$(printf '%s
+' "${mod_code_967}" | sha256sum | cut -d' ' -f1)"
+    __status=$?
+    local actual_975="${command_13}"
+    if [ "$([ "_${actual_975}" == "_${expected_974}" ]; echo $?)" != 0 ]; then
+        error__65_v0 "VERIFY: ${mod_name_966} SHA-256 mismatch (expected ${expected_974}, got ${actual_975}); the download or cache was changed"
+        ret_verify_module_hash72_v0=''
+        return 1
+    fi
+    log__64_v0 "VERIFY: ${mod_name_966} matches ${manifest_973}" 1
+}
+
+# validate_module(mod_name: Text, mod_code: Text)
+validate_module__73_v0() {
+    local mod_name_961="${1}"
+    local mod_code_962="${2}"
+    require_module_path__70_v0 "${mod_name_961}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_validate_module73_v0=''
+        return "${__status}"
+    fi
+    trim__10_v0 "${mod_code_962}"
+    local ret_trim10_v0__63_8="${ret_trim10_v0}"
+    if [ "$([ "_${ret_trim10_v0__63_8}" != "_" ]; echo $?)" != 0 ]; then
+        error__65_v0 "VALIDATE_MODULE: ${mod_name_961}: empty Bash script"
+        ret_validate_module73_v0=''
+        return 1
+    fi
+    printf '%s
+' "${mod_code_962}" | bash -n
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_965="${__status}"
+        error__65_v0 "VALIDATE_MODULE: ${mod_name_961}: invalid Bash syntax (exit ${code_965})"
+        ret_validate_module73_v0=''
+        return "${code_965}"
+    fi
+    log__64_v0 "VALIDATE_MODULE: ${mod_name_961}: nonempty Bash syntax valid" 2
+}
+
+# is_downloaded(mod_name: Text)
+is_downloaded__74_v0() {
+    local mod_name_951="${1}"
+    module_path_safe__69_v0 "${mod_name_951}"
+    local ret_module_path_safe69_v0__77_12="${ret_module_path_safe69_v0}"
+    if [ "$(( ! ret_module_path_safe69_v0__77_12 ))" != 0 ]; then
+        ret_is_downloaded74_v0=0
+        return 0
+    fi
+    local mod_path_952="${__MOD_DIR_10}""${mod_name_951}"
+    log__64_v0 "IS_DOWNLOADED: Resolved mod_name = ${mod_path_952}" 2
+    log__64_v0 "IS_DOWNLOADED: Checking if ${mod_path_952} is downloaded" 1
+    file_exists__41_v0 "${__MOD_DIR_10}""${mod_name_951}"
+    local ret_file_exists41_v0__81_8="${ret_file_exists41_v0}"
+    if [ "${ret_file_exists41_v0__81_8}" != 0 ]; then
+        log__64_v0 "IS_DOWNLOADED: ${mod_path_952} is downloaded" 1
+        ret_is_downloaded74_v0=1
+        return 0
+    else
+        log__64_v0 "IS_DOWNLOADED: ${mod_path_952} not downloaded" 1
+        ret_is_downloaded74_v0=0
+        return 0
+    fi
+}
+
+# download(mod_name: Text)
+download__75_v0() {
+    local mod_name_979="${1}"
+    require_module_path__70_v0 "${mod_name_979}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_download75_v0=''
+        return "${__status}"
+    fi
+    build_url__68_v0 "modules/""${mod_name_979}"
+    local url_982="${ret_build_url68_v0}"
+    local destination_983="${__MOD_DIR_10}""${mod_name_979}"
+    log__64_v0 "DOWNLOAD: Downloading ${mod_name_979}" 0
+    log__64_v0 "DOWNLOAD: URL = ${url_982}; destination = ${destination_983}" 2
+    local mod_code_984=""
+    local download_status_985=0
+    local has_curl_986=1
+    command -v curl > /dev/null
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        has_curl_986=0
+    fi
+    if [ "${has_curl_986}" != 0 ]; then
+        local command_14
+        command_14="$(curl --fail --location --silent --show-error "${url_982}")"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_987="${__status}"
+            download_status_985="${code_987}"
+        fi
+        mod_code_984="${command_14}"
+    else
+        local has_wget_988=1
+        command -v wget > /dev/null
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            has_wget_988=0
+        fi
+        if [ "$(( ! has_wget_988 ))" != 0 ]; then
+            error__65_v0 "DOWNLOAD: ${mod_name_979}: no curl or wget; URL = ${url_982}; destination = ${destination_983}; exit 1"
+            ret_download75_v0=''
+            return 1
+        fi
+        local command_15
+        command_15="$(wget --no-verbose --output-document=- "${url_982}")"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_989="${__status}"
+            download_status_985="${code_989}"
+        fi
+        mod_code_984="${command_15}"
+    fi
+    if [ "$(( download_status_985 != 0 ))" != 0 ]; then
+        error__65_v0 "DOWNLOAD: ${mod_name_979}: failed; URL = ${url_982}; destination = ${destination_983}; exit ${download_status_985}"
+        ret_download75_v0=''
+        return "${download_status_985}"
+    fi
+    validate_module__73_v0 "${mod_name_979}" "${mod_code_984}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_990="${__status}"
+        error__65_v0 "DOWNLOAD: ${mod_name_979}: invalid response; URL = ${url_982}; destination = ${destination_983}; exit ${code_990}"
+        ret_download75_v0=''
+        return "${code_990}"
+    fi
+    verify_module_hash__72_v0 "${mod_name_979}" "${mod_code_984}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_991="${__status}"
+        error__65_v0 "DOWNLOAD: ${mod_name_979}: hash check failed; URL = ${url_982}; destination = ${destination_983}; exit ${code_991}"
+        ret_download75_v0=''
+        return "${code_991}"
+    fi
+    log__64_v0 "DOWNLOAD: Downloaded and validated ${mod_name_979}" 1
+    ret_download75_v0="${mod_code_984}"
+    return 0
+}
+
+# write_dep(mod_name: Text, dep_code: Text)
+write_dep__76_v0() {
+    local mod_name_993="${1}"
+    local dep_code_994="${2}"
+    require_module_path__70_v0 "${mod_name_993}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_write_dep76_v0=''
+        return "${__status}"
+    fi
+    local dep_path_995="${__MOD_DIR_10}""${mod_name_993}"
+    log__64_v0 "WRITE_DEP: Resolved dep_path = ${dep_path_995}" 2
+    log__64_v0 "WRITE_DEP: Writing ${dep_path_995}" 0
+    local command_16
+    command_16="$(mktemp "${dep_path_995}.XXXXXX")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_996="${__status}"
+        error__65_v0 "WRITE_DEP: Failed to create temporary file for ${dep_path_995} (exit ${code_996})"
+        ret_write_dep76_v0=''
+        return "${code_996}"
+    fi
+    local temp_path_997="${command_16}"
+    local write_status_998=0
+    file_write__43_v0 "${temp_path_997}" "${dep_code_994}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_1001="${__status}"
+        write_status_998="${code_1001}"
+    fi
+    if [ "$(( write_status_998 == 0 ))" != 0 ]; then
+        test ! -d "${dep_path_995}" && chmod 644 "${temp_path_997}" && mv -f -- "${temp_path_997}" "${dep_path_995}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_1002="${__status}"
+            write_status_998="${code_1002}"
+        fi
+    fi
+    if [ "$(( write_status_998 != 0 ))" != 0 ]; then
+        rm -f -- "${temp_path_997}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_write_dep76_v0=''
+            return "${__status}"
+        fi
+        error__65_v0 "WRITE_DEP: Failed to save ${dep_path_995} (exit ${write_status_998}); existing cache unchanged"
+        ret_write_dep76_v0=''
+        return "${write_status_998}"
+    fi
+    log__64_v0 "WRITE_DEP: Saved ${dep_path_995}" 1
+}
+
+# make_ccdc_dir()
+make_ccdc_dir__77_v0() {
+    log__64_v0 "MAKE_CCDC_DIR: Creating ${__MOD_DIR_10}" 0
+    dir_create__46_v0 "${__MOD_DIR_10}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_978="${__status}"
+        error__65_v0 "MAKE_CCDC_DIR: Failed to create ${__MOD_DIR_10} (exit ${code_978})"
+        ret_make_ccdc_dir77_v0=''
+        return "${code_978}"
+    fi
+    log__64_v0 "MAKE_CCDC_DIR: Directory ready" 1
+}
+
+# ensure_module(mod_name: Text)
+ensure_module__78_v0() {
+    local mod_name_949="${1}"
+    local mod_path_950="${__MOD_DIR_10}""${mod_name_949}"
+    is_downloaded__74_v0 "${mod_name_949}"
+    local ret_is_downloaded74_v0__173_8="${ret_is_downloaded74_v0}"
+    if [ "${ret_is_downloaded74_v0__173_8}" != 0 ]; then
+        file_read__42_v0 "${__MOD_DIR_10}""${mod_name_949}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+        code_958="${__status}"
+            error__65_v0 "CACHE: Cannot read ${mod_path_950} (exit ${code_958})"
+            ret_ensure_module78_v0=''
+            return "${code_958}"
+        fi
+        local cached_code_959="${ret_file_read42_v0}"
+        local valid_960=1
+        validate_module__73_v0 "${mod_name_949}" "${cached_code_959}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            valid_960=0
+        fi
+        if [ "${valid_960}" != 0 ]; then
+            verify_module_hash__72_v0 "${mod_name_949}" "${cached_code_959}"
+            __status=$?
+            if [ "${__status}" != 0 ]; then
+                valid_960=0
+            fi
+        fi
+        if [ "${valid_960}" != 0 ]; then
+            log__64_v0 "CACHE: Keeping validated ${mod_name_949}" 1
+            ret_ensure_module78_v0=''
+            return 0
+        fi
+        log__64_v0 "CACHE: Replacing invalid ${mod_path_950}" 0
+    fi
+    make_ccdc_dir__77_v0 
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module78_v0=''
+        return "${__status}"
+    fi
+    download__75_v0 "${mod_name_949}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module78_v0=''
+        return "${__status}"
+    fi
+    local mod_code_992="${ret_download75_v0}"
+    write_dep__76_v0 "${mod_name_949}" "${mod_code_992}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_ensure_module78_v0=''
+        return "${__status}"
+    fi
+}
+
+# import_module(module_name: Text)
+import_module__79_v0() {
+    local module_name_937="${1}"
+    require_module_path__70_v0 "${module_name_937}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_import_module79_v0=''
+        return "${__status}"
+    fi
+    ensure_module__78_v0 "${module_name_937}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_import_module79_v0=''
+        return "${__status}"
+    fi
+}
+
+# require_modules(module_names: [Text])
+require_modules__80_v0() {
+    local module_names_932=("${!1}")
+    local prepared_933=()
+    for module_name_934 in "${module_names_932[@]}"; do
+        local ready_935=0
+        for name_936 in "${prepared_933[@]}"; do
+            if [ "$([ "_${name_936}" != "_${module_name_934}" ]; echo $?)" != 0 ]; then
+                ready_935=1
+            fi
+        done
+        if [ "$(( ! ready_935 ))" != 0 ]; then
+            import_module__79_v0 "${module_name_934}"
+            __status=$?
+            if [ "${__status}" != 0 ]; then
+                ret_require_modules80_v0=''
+                return "${__status}"
+            fi
+            prepared_933+=("${module_name_934}")
+        fi
+    done
+}
+
+# require_root()
+require_root__84_v0() {
+    local command_23
+    command_23="$(id -u)"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_require_root84_v0=''
+        return "${__status}"
+    fi
+    local uid_53="${command_23}"
+    if [ "$([ "_${uid_53}" == "_0" ]; echo $?)" != 0 ]; then
+        echo "Run this action as root or with sudo."
+        ret_require_root84_v0=''
+        return 1
+    fi
+}
+
+# check_binaries(binaries: [Text])
+check_binaries__86_v0() {
+    local binaries_1008=("${!1}")
+    local missing_1009=()
+    for binary_1010 in "${binaries_1008[@]}"; do
+        command -v -- "${binary_1010}" > /dev/null 2>&1
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            local seen_1011=0
+            for existing_1012 in "${missing_1009[@]}"; do
+                if [ "$([ "_${existing_1012}" != "_${binary_1010}" ]; echo $?)" != 0 ]; then
+                    seen_1011=1
+                fi
+            done
+            if [ "$(( ! seen_1011 ))" != 0 ]; then
+                missing_1009+=("${binary_1010}")
+            fi
+        fi
+    done
+    ret_check_binaries86_v0=("${missing_1009[@]}")
+    return 0
+}
+
+__LOG_ROOT_15="/var/ccdc"
+printing_module_16=""
+printing_verbose_17=0
+printing_log_to_file_18=1
+# configure_printing(module_name: Text, verbose: Bool, log_to_file: Bool)
+configure_printing__95_v0() {
+    local module_name_27="${1}"
+    local verbose_28="${2}"
+    local log_to_file_29="${3}"
+    local module_pattern_30="^[A-Za-z0-9][A-Za-z0-9_-]*\$"
+    [[ "${module_name_27}" =~ ${module_pattern_30} ]]
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        echo "[ERROR] Invalid module name for printing: ${module_name_27}"
+        ret_configure_printing95_v0=''
+        return 1
+    fi
+    printing_module_16="${module_name_27}"
+    printing_verbose_17="${verbose_28}"
+    printing_log_to_file_18="${log_to_file_29}"
+}
+
+# print(message: Text, kind: Text)
+print__96_v0() {
+    local message_46="${1}"
+    local kind_47="${2}"
+    if [ "$([ "_${printing_module_16}" != "_" ]; echo $?)" != 0 ]; then
+        echo "[ERROR] Call configure_printing before printing a module message."
+        ret_print96_v0=''
+        return 1
+    fi
+    local color_48="36"
+    if [ "$(( $([ "_${kind_47}" != "_INFO" ]; echo $?) || $([ "_${kind_47}" != "_VERBOSE" ]; echo $?) ))" != 0 ]; then
+        :
+    elif [ "$([ "_${kind_47}" != "_SUCCESS" ]; echo $?)" != 0 ]; then
+        color_48="32"
+    elif [ "$([ "_${kind_47}" != "_WARNING" ]; echo $?)" != 0 ]; then
+        color_48="33"
+    elif [ "$([ "_${kind_47}" != "_ERROR" ]; echo $?)" != 0 ]; then
+        color_48="31"
+    elif [ "$(( $([ "_${kind_47}" != "_HEADER" ]; echo $?) || $([ "_${kind_47}" != "_BANNER" ]; echo $?) ))" != 0 ]; then
+        color_48="1;34"
+    else
+        echo "[ERROR] Invalid print kind: ${kind_47}"
+        ret_print96_v0=''
+        return 1
+    fi
+    local path_49="${__LOG_ROOT_15}""/""${printing_module_16}"".log"
+    local show_50
+    show_50="$(( $([ "_${kind_47}" == "_VERBOSE" ]; echo $?) || printing_verbose_17 ))"
+    (
+        # ANSI sequences use ASCII bytes. Keep regex ranges independent of the
+        # the calling shell locale. The change stays here; message bytes are kept.
+        export LC_ALL=C
+        ccdc_print_message="${message_46}"
+        ccdc_print_ansi=$'\033''[[][0-?]*[ -/]*[@-~]'
+        while [[ "$ccdc_print_message" =~ $ccdc_print_ansi ]]; do
+            ccdc_print_message=${ccdc_print_message/"${BASH_REMATCH[0]}"/}
+        done
+        # Never carry incoming escape/control sequences into a plain logfile.
+        ccdc_print_message=${ccdc_print_message//$'\033'/}
+        ccdc_print_message=${ccdc_print_message//$'\r'/}
+        while IFS= read -r ccdc_print_line; do
+            if [ "${show_50}" = 1 ]; then
+                if [ "${kind_47}" = BANNER ]; then
+                    if [[ -t 1 && -z "${NO_COLOR+x}" ]]; then
+                        printf '\033[1;34m=== %s ===\033[0m
+' "$ccdc_print_line" || exit $?
+                    else
+                        printf '=== %s ===
+' "$ccdc_print_line" || exit $?
+                    fi
+                elif [[ -t 1 && -z "${NO_COLOR+x}" ]]; then
+                    printf '\033[%sm[%s]\033[0m %s
+' "${color_48}" "${kind_47}" "$ccdc_print_line" || exit $?
+                else
+                    printf '[%s] %s
+' "${kind_47}" "$ccdc_print_line" || exit $?
+                fi
+            fi
+        done <<< "$ccdc_print_message"
+        if [ "${printing_log_to_file_18}" != 1 ]; then exit 0; fi
+        ccdc_print_stamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ') || exit $?
+        umask 077
+        test ! -L "${__LOG_ROOT_15}" &&
+        (test ! -e "${__LOG_ROOT_15}" || test -d "${__LOG_ROOT_15}") &&
+        mkdir -p -- "${__LOG_ROOT_15}" && chmod 700 "${__LOG_ROOT_15}" &&
+        test ! -L "${path_49}" && (test ! -e "${path_49}" || test -f "${path_49}") &&
+        touch "${path_49}" && chmod 600 "${path_49}" || exit 1
+        while IFS= read -r ccdc_print_line; do
+            if [ "${kind_47}" = BANNER ]; then
+                printf '%s === %s ===
+' "$ccdc_print_stamp" "$ccdc_print_line" >> "${path_49}" || exit $?
+            else
+                printf '%s [%s] %s
+' "$ccdc_print_stamp" "${kind_47}" "$ccdc_print_line" >> "${path_49}" || exit $?
+            fi
+        done <<< "$ccdc_print_message"
+    )
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_51="${__status}"
+        echo "[ERROR] Cannot print or append module log: ${path_49}"
+        ret_print96_v0=''
+        return "${code_51}"
+    fi
+}
+
+# print_info(message: Text)
+print_info__97_v0() {
+    local message_1037="${1}"
+    print__96_v0 "${message_1037}" "INFO"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_info97_v0=''
+        return "${__status}"
+    fi
+}
+
+# print_success(message: Text)
+print_success__98_v0() {
+    local message_1045="${1}"
+    print__96_v0 "${message_1045}" "SUCCESS"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_success98_v0=''
+        return "${__status}"
+    fi
+}
+
+# print_error(message: Text)
+print_error__100_v0() {
+    local message_45="${1}"
+    print__96_v0 "${message_45}" "ERROR"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_print_error100_v0=''
+        return "${__status}"
+    fi
+}
+
+__MODULE_NAME_0="redbaron"
+__MODULE_REQUIRE_1=()
+__SOURCE_URL_19="https://github.com/BYU-CCDC/public-ccdc-resources.git"
+__SOURCE_REVISION_20="2edbc571f7ca5eb10acc331336f5a84a07824d20"
+__SERVICE_UNIT_21="redbaronedr.service"
+# build_and_install(work: Text)
+build_and_install__108_v0() {
+    local work_1032="${1}"
+    local source_1033="${work_1032}""/source"
+    local project_1034="${source_1033}""/linux/RedBaronEdr"
+    local image_file_1035="${work_1032}""/image-id"
+    local binary_1036="${project_1034}""/redbaron"
+    print_info__97_v0 "Fetching the pinned Red Baron source."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    git -C "${work_1032}" init --quiet source
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    git -C "${source_1033}" fetch --depth=1 "${__SOURCE_URL_19}" "${__SOURCE_REVISION_20}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    git -C "${source_1033}" checkout --quiet --detach FETCH_HEAD
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    print_info__97_v0 "Building Red Baron in Docker."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    docker build --platform linux/amd64 --iidfile "${image_file_1035}" "${project_1034}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    local command_31
+    command_31="$(cat -- "${image_file_1035}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    local image_1038="${command_31}"
+    local command_32
+    command_32="$(docker create "${image_1038}")"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    local container_1039="${command_32}"
+    docker cp "${container_1039}:/build/redbaron" "${binary_1036}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_1040="${__status}"
+        docker rm "${container_1039}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            print_error__100_v0 "Could not remove build container ${container_1039}."
+            __status=$?
+            if [ "${__status}" != 0 ]; then
+                ret_build_and_install108_v0=''
+                return "${__status}"
+            fi
+        fi
+        print_error__100_v0 "Could not extract the Red Baron binary."
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_build_and_install108_v0=''
+            return "${__status}"
+        fi
+        ret_build_and_install108_v0=''
+        return "${code_1040}"
+    fi
+    docker rm "${container_1039}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    print_info__97_v0 "Installing Red Baron and its service."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    (cd -- "${project_1034}" && ./redbaron -install)
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    print_info__97_v0 "Starting the Red Baron service."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        ret_build_and_install108_v0=''
+        return "${__status}"
+    fi
+    systemctl start "${__SERVICE_UNIT_21}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_1041="${__status}"
+        print_error__100_v0 "Could not start ${__SERVICE_UNIT_21}. See: sudo journalctl -u ${__SERVICE_UNIT_21}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_build_and_install108_v0=''
+            return "${__status}"
+        fi
+        ret_build_and_install108_v0=''
+        return "${code_1041}"
+    fi
+    systemctl is-active --quiet "${__SERVICE_UNIT_21}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+    code_1042="${__status}"
+        print_error__100_v0 "systemd did not report ${__SERVICE_UNIT_21} active. See: sudo journalctl -u ${__SERVICE_UNIT_21}"
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            ret_build_and_install108_v0=''
+            return "${__status}"
+        fi
+        ret_build_and_install108_v0=''
+        return "${code_1042}"
+    fi
+}
+
+typeset -r args_22=("$0" "$@")
+configure_printing__95_v0 "${__MODULE_NAME_0}" 0 0
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+action_31=""
+__length_34=("${args_22[@]}")
+if [ "$(( ${#__length_34[@]} > 1 ))" != 0 ]; then
+    action_31="${args_22[1]?"Index out of bounds (at src/modules/redbaron.ab:53:38)"}"
+fi
+__length_35=("${args_22[@]}")
+__length_36=("${args_22[@]}")
+if [ "$(( $(( ${#__length_35[@]} == 1 )) || $(( $(( ${#__length_36[@]} == 2 )) && $(( $([ "_${action_31}" != "_-h" ]; echo $?) || $([ "_${action_31}" != "_--help" ]; echo $?) )) )) ))" != 0 ]; then
+    echo "Usage: ccdc redbaron --install"
+    echo "       sudo bash ./redbaron --install"
+    exit 0
+fi
+__length_37=("${args_22[@]}")
+if [ "$(( $(( ${#__length_37[@]} != 2 )) || $([ "_${action_31}" == "_--install" ]; echo $?) ))" != 0 ]; then
+    print_error__100_v0 "Expected --install or --help."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+    exit 1
+fi
+require_root__84_v0 
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+require_modules__80_v0 __MODULE_REQUIRE_1[@]
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+array_38=("git" "docker" "systemctl")
+check_binaries__86_v0 array_38[@]
+missing_1013=("${ret_check_binaries86_v0[@]}")
+__length_39=("${missing_1013[@]}")
+if [ "$(( ${#__length_39[@]} > 0 ))" != 0 ]; then
+    print_error__100_v0 "Install the required commands first: ${missing_1013[@]}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+    exit 1
+fi
+command_40="$(uname -m)"
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+architecture_1014="${command_40}"
+if [ "$([ "_${architecture_1014}" == "_x86_64" ]; echo $?)" != 0 ]; then
+    print_error__100_v0 "The upstream Red Baron build targets x86-64 Linux."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+    exit 1
+fi
+docker info > /dev/null
+__status=$?
+if [ "${__status}" != 0 ]; then
+code_1015="${__status}"
+    print_error__100_v0 "A running Docker daemon is required."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+    exit "${code_1015}"
+fi
+configure_printing__95_v0 "${__MODULE_NAME_0}" 0 1
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+command_41="$(mktemp -d -- "${TMPDIR:-/tmp}/ccdc-redbaron.XXXXXX")"
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+work_1016="${command_41}"
+build_and_install__108_v0 "${work_1016}"
+__status=$?
+if [ "${__status}" != 0 ]; then
+code_1043="${__status}"
+    rm -rf -- "${work_1016}"
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        print_error__100_v0 "Could not clean up ${work_1016}."
+        __status=$?
+        if [ "${__status}" != 0 ]; then
+            exit "${__status}"
+        fi
+    fi
+    print_error__100_v0 "Red Baron installation failed (exit ${code_1043})."
+    __status=$?
+    if [ "${__status}" != 0 ]; then
+        exit "${__status}"
+    fi
+    exit "${code_1043}"
+fi
+rm -rf -- "${work_1016}"
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
+print_success__98_v0 "Red Baron installed; ${__SERVICE_UNIT_21} is active."
+__status=$?
+if [ "${__status}" != 0 ]; then
+    exit "${__status}"
+fi
